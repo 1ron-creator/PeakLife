@@ -1,0 +1,28 @@
+{
+  "id": "/",
+  "name": "PeakLife",
+  "short_name": "PeakLife",
+  "description": "One score for body, sleep, food and mind.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#070807",
+  "theme_color": "#070807",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screens/home.jpg", "sizes": "1170x2532", "type": "image/jpeg", "form_factor": "narrow", "label": "Your daily score across body, sleep, food and mind" },
+    { "src": "screens/gym.jpg", "sizes": "1170x2532", "type": "image/jpeg", "form_factor": "narrow", "label": "Plan workouts and log every session" },
+    { "src": "screens/food.jpg", "sizes": "1170x2532", "type": "image/jpeg", "form_factor": "narrow", "label": "Meals, macros and water in one place" },
+    { "src": "screens/progress.jpg", "sizes": "1170x2532", "type": "image/jpeg", "form_factor": "narrow", "label": "Trends, weight and streaks over time" }
+  ]
+}
