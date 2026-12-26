@@ -33,18 +33,19 @@ struct GlassSurface: ViewModifier {
             .padding(padding ?? 0)
             .background(shape.fill(surface))
             .overlay(shape.strokeBorder(border, lineWidth: 1))
+            .shadow(color: weight == .quiet ? .clear : AppColor.shadow, radius: 14, x: 0, y: 6)
     }
 
     private var surface: Color {
         switch weight {
-        case .quiet: return AppColor.canvasLift
+        case .quiet: return AppColor.wash
         case .regular: return AppColor.card
         case .strong: return AppColor.cardElevated
         }
     }
 
     private var border: Color {
-        weight == .quiet ? Color.clear : AppColor.stroke
+        weight == .quiet ? Color.clear : Color.clear
     }
 }
 
@@ -145,15 +146,22 @@ struct MetricTile: View {
     var tint: Color = AppColor.textPrimary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let icon = icon {
-                Image(systemName: icon)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(AppColor.textTertiary)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                if let icon = icon {
+                    Image(systemName: icon)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(AppColor.textTertiary)
+                }
+                Text(title)
+                    .font(.display(TypeScale.micro, .medium))
+                    .foregroundStyle(AppColor.textSecondary)
+                    .lineLimit(1)
             }
+            Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.number(22, .medium))
+                    .font(.number(21, .medium))
                     .foregroundStyle(tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -163,14 +171,10 @@ struct MetricTile: View {
                         .foregroundStyle(AppColor.textTertiary)
                 }
             }
-            Text(title)
-                .font(.display(TypeScale.small, .regular))
-                .foregroundStyle(AppColor.textSecondary)
-                .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
         .padding(Layout.nestedPadding)
-        .glass(.quiet, radius: Layout.radiusSM)
+        .glass(.quiet, radius: Layout.radiusMD)
     }
 }
 
@@ -251,11 +255,7 @@ struct Chip: View {
                 .frame(minHeight: 34)
                 .background {
                     Capsule(style: .continuous)
-                        .fill(isSelected ? AppColor.textPrimary : Color.clear)
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .strokeBorder(isSelected ? Color.clear : AppColor.strokeStrong, lineWidth: 1)
-                        )
+                        .fill(isSelected ? AppColor.textPrimary : AppColor.wash)
                 }
         }
         .buttonStyle(PressableStyle())
@@ -274,7 +274,7 @@ struct PhotoHero<Content: View>: View {
     private var shape: AnyShape {
         bleed
             ? AnyShape(Rectangle())
-            : AnyShape(RoundedRectangle(cornerRadius: Layout.radiusLG, style: .continuous))
+            : AnyShape(RoundedRectangle(cornerRadius: Layout.radiusXL, style: .continuous))
     }
 
     var body: some View {
@@ -295,6 +295,7 @@ struct PhotoHero<Content: View>: View {
         .frame(height: height)
         .frame(maxWidth: .infinity)
         .clipShape(shape)
+        .shadow(color: bleed ? .clear : AppColor.shadow, radius: 18, x: 0, y: 10)
         .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
     }
 }

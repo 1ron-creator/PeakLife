@@ -12,7 +12,7 @@ struct GymView: View {
                 VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
                     ScreenTitle(title: "Gym", subtitle: "\(store.workouts.count) sessions · \(Int(store.totalVolume)) kg total volume")
 
-                    PhotoHero(imageName: "PhotoKettlebell", height: 210, bleed: true) {
+                    PhotoHero(imageName: "PhotoKettlebell", height: 250) {
                         VStack(alignment: .leading, spacing: Layout.sp2) {
                             TagLabel(text: "Week 3")
                             Text("Build the base")

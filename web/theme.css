@@ -1,17 +1,18 @@
 /* =========================================================================
    PeakLife — design tokens
-   Warm paper canvas, ink type, one deep-green accent, hairline rules.
-   Visual layer only. No layout logic lives here.
+   Off-white paper, ink type, one deep-green accent, soft rounded cards,
+   photography carried by a dark scrim. Visual layer only.
    ========================================================================= */
 :root {
   color-scheme: light;
 
   /* ---------- surfaces ---------- */
-  --canvas: #f7f5f0;
+  --canvas: #f4f2ec;
   --surface: #ffffff;
-  --surface-2: #f1eee7;
-  --surface-3: #eae6dd;
-  --dark: #171915;            /* dark only where it helps: photo text, focus block */
+  --surface-2: #efede6;
+  --surface-3: #e7e4db;
+  --wash: #eeebe4;            /* filled stat tiles, chips, quiet blocks */
+  --dark: #161814;
   --dark-2: #22251f;
 
   /* ---------- ink ---------- */
@@ -21,13 +22,13 @@
   --ink-inverse: #f8f7f3;
 
   /* ---------- lines ---------- */
-  --line: #e4e0d6;
-  --line-strong: #d3cec2;
+  --line: #e3dfd4;
+  --line-strong: #d2ccbf;
 
   /* ---------- accent (one signature colour) ---------- */
   --accent: #33513a;
   --accent-deep: #24392a;
-  --accent-soft: #e8efe3;
+  --accent-soft: #e6eee1;
 
   /* muted pillar tones, used for data only */
   --sleep: #4c6285;
@@ -57,34 +58,40 @@
   --sp-14: 56px;
   --pad: 20px;
 
-  /* ---------- radii: restrained ---------- */
-  --r-xs: 8px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
-  --r-xl: 22px;
+  /* ---------- radii: soft cards, pill controls ---------- */
+  --r-xs: 10px;
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 22px;
+  --r-xl: 28px;
   --r-pill: 999px;
   --radius: var(--r-lg);
 
+  /* ---------- shadows: soft, used sparingly ---------- */
+  --shadow-card: 0 1px 2px rgba(20, 22, 19, 0.04), 0 12px 28px -22px rgba(20, 22, 19, 0.35);
+  --shadow-dock: 0 2px 10px rgba(20, 22, 19, 0.06), 0 18px 40px -24px rgba(20, 22, 19, 0.4);
+  --shadow-sheet: 0 -18px 50px -20px rgba(20, 22, 19, 0.3);
+  --shadow-photo: 0 18px 40px -28px rgba(20, 22, 19, 0.6);
+
   /* ---------- type ---------- */
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
-  --t-display: clamp(30px, 8vw, 44px);
-  --t-lead: clamp(24px, 6.4vw, 30px);
+  --t-display: clamp(32px, 8.4vw, 46px);
+  --t-lead: clamp(25px, 6.6vw, 32px);
   --t-title: 20px;
   --t-sub: 16px;
   --t-body: 15px;
   --t-small: 13px;
   --t-micro: 11px;
-  --tr-display: -0.035em;
-  --tr-tight: -0.018em;
-  --tr-wide: 0.11em;
+  --tr-display: -0.04em;
+  --tr-tight: -0.02em;
+  --tr-wide: 0.12em;
 
   /* ---------- motion: short, quiet ---------- */
   --sp-fast: 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
   --sp-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
   --sp-slow: 380ms cubic-bezier(0.22, 1, 0.36, 1);
   --sp-settle: 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  --press: 0.98;
+  --press: 0.97;
 
   /* ---------- z ---------- */
   --z-tabs: 40;

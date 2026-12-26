@@ -4,13 +4,19 @@ import SwiftUI
 // Mirrors web/theme.css. Change tokens here, every screen follows.
 
 enum AppColor {
-    static let canvas = Color(hex: 0xF7F5F0)
-    static let canvasLift = Color(hex: 0xF1EEE7)
+    static let canvas = Color(hex: 0xF4F2EC)
+    static let canvasLift = Color(hex: 0xEFEDE6)
     static let card = Color(hex: 0xFFFFFF)
     static let cardElevated = Color(hex: 0xFFFFFF)
 
+    /// Filled quiet blocks: stat tiles, chips, icon wells.
+    static let wash = Color(hex: 0xEEEAE3)
+
+    /// Soft card shadow. One value, used sparingly.
+    static let shadow = Color.black.opacity(0.05)
+
     /// Dedicated surface for sheets.
-    static let sheet = Color(hex: 0xF7F5F0)
+    static let sheet = Color(hex: 0xF4F2EC)
 
     /// Dark surface, used only where it helps: photo scrims and dark blocks.
     static let inkSurface = Color(hex: 0x171915)
@@ -80,21 +86,21 @@ enum Glass {
 
 enum Layout {
     static let screenPadding: CGFloat = 20
-    static let cardRadius: CGFloat = 14
-    static let cardPadding: CGFloat = 18
-    static let sectionSpacing: CGFloat = 18
+    static let cardRadius: CGFloat = 20
+    static let cardPadding: CGFloat = 20
+    static let sectionSpacing: CGFloat = 16
     static let minTap: CGFloat = 44
 
     // Radius scale
-    static let radiusXS: CGFloat = 8
-    static let radiusSM: CGFloat = 10
-    static let radiusMD: CGFloat = 14
-    static let radiusLG: CGFloat = 18
-    static let radiusXL: CGFloat = 22
+    static let radiusXS: CGFloat = 10
+    static let radiusSM: CGFloat = 14
+    static let radiusMD: CGFloat = 16
+    static let radiusLG: CGFloat = 22
+    static let radiusXL: CGFloat = 28
 
     // Nested radii
     static let nestedPadding: CGFloat = 14
-    static let nestedRadius: CGFloat = 10
+    static let nestedRadius: CGFloat = 14
 
     // Spacing scale
     static let sp1: CGFloat = 4

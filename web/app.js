@@ -260,9 +260,15 @@ function homeScreen() {
   return `<div class="screen stack">
     ${header(greeting())}
 
+    ${photo("streets", 300, `
+      <span class="tag">${m.todayMin > 0 ? "Done today" : "Today's focus"}</span>
+      <h2 class="display">${m.todayMin > 0 ? "Session logged." : "Push day."}</h2>
+      <p>${m.todayMin > 0 ? `${m.todayMin} min of training. Recovery is part of the plan.` : "Chest, shoulders and triceps. 45 minutes, 5 exercises."}</p>
+      <button class="btn-photo" style="margin-top:16px" data-act="sheet-workout">${icon("plus", 14)} Log a workout</button>`)}
+
     <div class="card stack">
       <div class="between">
-        <p class="eyebrow" style="margin:0">Today</p>
+        <p class="eyebrow" style="margin:0">Daily score</p>
         <span class="tiny">${m.label}</span>
       </div>
       <div class="score">
@@ -273,16 +279,10 @@ function homeScreen() {
           <span>${m.sleepHours.toFixed(1)} h sleep · ${m.eaten} kcal</span>
         </div>
       </div>
-      <div class="rows">
-        ${m.pillows.map((p) => `<div class="r"><span class="k">${p.title}</span><span class="v">${esc(p.value)}</span></div>`).join("")}
+      <div class="tiles">
+        ${m.pillows.map((p) => `<div class="tile"><span class="k">${icon(p.icon, 13)}${p.title}</span><span class="v">${esc(p.value)}</span></div>`).join("")}
       </div>
     </div>
-
-    ${photo("streets", 250, `
-      <span class="tag">${m.todayMin > 0 ? "Done today" : "Next session"}</span>
-      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">${m.todayMin > 0 ? "Session logged" : "Push day"}</h2>
-      <p>${m.todayMin > 0 ? `${m.todayMin} min of training. Recovery is part of the plan.` : "Chest, shoulders and triceps. 45 minutes, 5 exercises."}</p>
-      <button class="btn-sm" style="margin-top:14px" data-act="sheet-workout">${icon("plus", 14)} Log a workout</button>`, "bleed")}
 
     <div class="card stack">
       <div class="between">
@@ -335,11 +335,11 @@ function gymScreen() {
   return `<div class="screen stack">
     ${header("Gym", "Training")}
 
-    ${photo("kettlebell", 250, `
+    ${photo("kettlebell", 280, `
       <span class="tag">Next up</span>
-      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">Push day</h2>
+      <h2 class="display">Push day.</h2>
       <p>Chest, shoulders and triceps. 5 exercises, 45 minutes.</p>
-      <button class="btn-sm" style="margin-top:14px" data-act="sheet-workout">${icon("plus", 14)} Log session</button>`, "bleed")}
+      <button class="btn-photo" style="margin-top:16px" data-act="sheet-workout">${icon("plus", 14)} Log session</button>`)}
 
     <div class="card">
       <div class="rows">
@@ -379,7 +379,7 @@ function sleepScreen() {
   return `<div class="screen stack">
     ${header("Sleep", "Recovery")}
 
-    ${photo("sleep", 310, `<div class="between" style="align-items:flex-end">
+    ${photo("sleep", 300, `<div class="between" style="align-items:flex-end">
       <div>
         <span class="tag">Last night</span>
         <h2 class="num" style="font-size:48px;font-weight:500;line-height:1;margin:12px 0 0">${fmtHours(last.hours)}</h2>
@@ -389,7 +389,7 @@ function sleepScreen() {
         <div class="num" style="font-size:24px;font-weight:500;color:#fff">${last.score}</div>
         <div style="font-size:11px;color:rgba(255,255,255,.72)">sleep score</div>
       </div>
-    </div>`, "bleed")}
+    </div>    `)}
 
     <div class="card stack">
       ${sectionHead("This week")}
@@ -425,10 +425,10 @@ function foodScreen() {
   return `<div class="screen stack">
     ${header("Food", "Nutrition")}
 
-    ${photo("gymmeal", 250, `
+    ${photo("gymmeal", 280, `
       <span class="tag">Today</span>
-      <h2 class="num" style="font-size:40px;font-weight:500;line-height:1;margin:12px 0 0">${Math.max(t.calories - m.eaten, 0)} kcal left</h2>
-      <p>${m.eaten} eaten of ${t.calories} · ${Math.round(m.protein)} g protein</p>`, "bleed")}
+      <h2 class="display num">${Math.max(t.calories - m.eaten, 0)} kcal left</h2>
+      <p>${m.eaten} eaten of ${t.calories} · ${Math.round(m.protein)} g protein</p>`, "")}
 
     <div class="card stack">
       ${sectionHead("Macros", "Targets", "sheet-profile")}
@@ -487,8 +487,8 @@ function progressScreen() {
     ${header("Progress", "Your trend")}
 
     ${photo("pushup", 280, `<span class="tag">6 week view</span>
-      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">Consistency beats intensity</h2>
-      <p>${Math.abs(delta)} kg ${delta <= 0 ? "down" : "up"} since you started tracking.</p>`, "bleed")}
+      <h2 class="display">Consistency beats intensity.</h2>
+      <p>${Math.abs(delta)} kg ${delta <= 0 ? "down" : "up"} since you started tracking.</p>`)}
 
     <div class="card stack">
       <div class="between">

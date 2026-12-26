@@ -81,7 +81,7 @@ struct ProgressScreen: View {
     }
 
     private var photoHero: some View {
-        PhotoHero(imageName: "PhotoPushup", height: 206, bleed: true) {
+        PhotoHero(imageName: "PhotoPushup", height: 230) {
             VStack(alignment: .leading, spacing: 5) {
                 TagLabel(text: "Week 3")
                 Text("Show up every day")

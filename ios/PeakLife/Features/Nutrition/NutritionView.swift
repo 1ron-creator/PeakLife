@@ -45,7 +45,7 @@ struct NutritionView: View {
     // MARK: Hero
 
     private var heroCard: some View {
-        PhotoHero(imageName: "PhotoGymMeal", height: 216, bleed: true) {
+        PhotoHero(imageName: "PhotoGymMeal", height: 250) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 6) {
                     TagLabel(text: "Today")

@@ -161,24 +161,14 @@ struct HomeView: View {
                 .multilineTextAlignment(.trailing)
             }
 
-            VStack(spacing: 0) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                 ForEach(store.pillars) { pillar in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(pillar.title)
-                            .font(.display(TypeScale.small, .regular))
-                            .foregroundStyle(AppColor.textSecondary)
-                            .frame(width: 62, alignment: .leading)
-                        Spacer(minLength: 8)
-                        Text(pillar.valueText)
-                            .font(.number(TypeScale.small, .medium))
-                            .foregroundStyle(AppColor.textPrimary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .padding(.vertical, 11)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(AppColor.stroke).frame(height: 1)
-                    }
+                    MetricTile(
+                        icon: pillar.symbol,
+                        title: pillar.title,
+                        value: pillar.valueText,
+                        tint: AppColor.textPrimary
+                    )
                 }
             }
         }
@@ -193,7 +183,7 @@ struct HomeView: View {
     // MARK: Focus hero
 
     private var focusHero: some View {
-        PhotoHero(imageName: "PhotoStreets", height: 228, bleed: true) {
+        PhotoHero(imageName: "PhotoStreets", height: 264) {
             VStack(alignment: .leading, spacing: 10) {
                 TagLabel(text: store.todayWorkoutMinutes > 0 ? "Done today" : "Today's focus")
                 Text(store.todayWorkoutMinutes > 0 ? "Session logged" : "Push day")
@@ -213,10 +203,10 @@ struct HomeView: View {
                         Image(systemName: "play.fill").font(.system(size: 10, weight: .bold))
                         Text("Log a workout").font(.display(13, .semibold))
                     }
-                    .foregroundStyle(AppColor.inkOnAccent)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 38)
-                    .background(Capsule().fill(AppColor.accent))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 42)
+                    .background(Capsule().fill(Color.white))
                 }
                 .buttonStyle(PressableStyle())
             }
