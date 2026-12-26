@@ -203,5 +203,5 @@ struct AppearanceView: View {
 #Preview {
     AppearanceView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

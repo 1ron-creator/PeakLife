@@ -22,7 +22,7 @@ struct ProfileView: View {
                     .overlay(Circle().strokeBorder(AppColor.strokeStrong, lineWidth: 1))
                 Text("A")
                     .font(.display(24, .bold))
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(AppColor.inkOnAccent)
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -205,5 +205,5 @@ struct ProfileView: View {
 #Preview {
     ProfileView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

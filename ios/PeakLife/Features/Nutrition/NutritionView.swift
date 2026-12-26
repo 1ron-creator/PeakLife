@@ -115,7 +115,7 @@ struct NutritionView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.black)
+                        .foregroundStyle(AppColor.inkOnAccent)
                         .frame(width: Layout.minTap, height: Layout.minTap)
                         .background(Circle().fill(AppColor.water))
                 }
@@ -147,7 +147,7 @@ struct NutritionView: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(Color.black)
+                        .foregroundStyle(AppColor.inkOnAccent)
                         .frame(width: 30, height: 30)
                         .background(Circle().fill(AppColor.accent))
                 }
@@ -282,5 +282,5 @@ struct MealLogSheet: View {
 #Preview {
     NutritionView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

@@ -193,5 +193,5 @@ struct ProgressScreen: View {
 #Preview {
     ProgressScreen()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

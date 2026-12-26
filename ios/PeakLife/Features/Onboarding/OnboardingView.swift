@@ -40,14 +40,14 @@ struct OnboardingView: View {
         HStack(spacing: 6) {
             ForEach(0..<3, id: \.self) { index in
                 Capsule(style: .continuous)
-                    .fill(index == step ? Color.clear : Color.white.opacity(0.14))
+                    .fill(index == step ? Color.clear : AppColor.strokeStrong)
                     .background {
                         if index == step {
                             Capsule(style: .continuous)
                                 .fill(LinearGradient(colors: [AppColor.accentBright, AppColor.accentDeep], startPoint: .leading, endPoint: .trailing))
                         }
                     }
-                    .overlay(Capsule(style: .continuous).strokeBorder(index == step ? Color.clear : Color.white.opacity(0.10), lineWidth: 1))
+                    .overlay(Capsule(style: .continuous).strokeBorder(index == step ? Color.clear : AppColor.stroke, lineWidth: 1))
                     .frame(width: index == step ? 26 : 7, height: 7)
             }
         }
@@ -235,5 +235,5 @@ struct OnboardingView: View {
 #Preview {
     OnboardingView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

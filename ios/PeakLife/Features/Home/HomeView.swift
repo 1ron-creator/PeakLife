@@ -19,8 +19,6 @@ struct HomeView: View {
                     header
                     scoreCard
                     focusHero
-                    pillarGrid
-                    quickActions
                     waterCard
                     habitsCard
                     weekCard
@@ -83,8 +81,8 @@ struct HomeView: View {
                     .tracking(0.7)
                     .foregroundStyle(AppColor.textTertiary)
                 Text(greeting)
-                    .font(.display(32, .bold))
-                    .tracking(-0.96)
+                    .font(.display(34, .semibold))
+                    .tracking(-1.0)
                     .foregroundStyle(AppColor.textPrimary)
             }
 
@@ -107,12 +105,12 @@ struct HomeView: View {
             } label: {
                 ZStack {
                     Circle()
-                        .fill(LinearGradient(colors: [AppColor.accent.opacity(0.85), AppColor.accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .fill(AppColor.canvasLift)
                         .frame(width: 38, height: 38)
-                        .overlay(Circle().strokeBorder(AppColor.strokeStrong, lineWidth: 1))
+                        .overlay(Circle().strokeBorder(AppColor.stroke, lineWidth: 1))
                     Text("A")
-                        .font(.display(16, .bold))
-                        .foregroundStyle(Color.black)
+                        .font(.display(14, .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
                 }
             }
             .buttonStyle(PressableStyle())
@@ -132,47 +130,64 @@ struct HomeView: View {
     // MARK: Daily score
 
     private var scoreCard: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Daily score")
-                        .font(.display(16, .semibold))
-                    Text(store.score.label)
-                        .font(.display(12, .regular))
-                        .foregroundStyle(AppColor.textSecondary)
-                }
+                Eyebrow(text: "Today")
                 Spacer()
-                TagLabel(text: "Live", tint: AppColor.accent)
+                Text(store.score.label)
+                    .font(.display(TypeScale.small, .regular))
+                    .foregroundStyle(AppColor.textSecondary)
             }
 
-            HStack(spacing: 18) {
-                ZStack {
-                    ProgressRing(progress: Double(store.score.total) / 100, lineWidth: 13, tint: AppColor.accent)
-                        .frame(width: 124, height: 124)
+            HStack(alignment: .lastTextBaseline, spacing: 10) {
+                Text("\(store.score.total)")
+                    .font(.number(62, .medium))
+                    .tracking(-2)
+                    .foregroundStyle(AppColor.textPrimary)
+                Text("/ 100")
+                    .font(.display(TypeScale.small, .regular))
+                    .foregroundStyle(AppColor.textTertiary)
 
-                    VStack(spacing: 0) {
-                        Text("\(store.score.total)")
-                            .font(.number(38, .bold))
-                            .foregroundStyle(AppColor.textPrimary)
-                        Text("out of 100")
-                            .font(.display(9, .medium))
-                            .foregroundStyle(AppColor.textTertiary)
-                    }
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(store.todayWorkoutMinutes > 0 ? "\(store.todayWorkoutMinutes) min trained" : "No session yet")
+                        .font(.display(TypeScale.small, .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                    Text(lastNightSummary)
+                        .font(.display(TypeScale.small, .regular))
+                        .foregroundStyle(AppColor.textTertiary)
                 }
+                .multilineTextAlignment(.trailing)
+            }
 
-                VStack(spacing: 12) {
-                    ForEach(store.pillars) { pillar in
-                        LegendRow(
-                            color: pillar.tint,
-                            title: pillar.title,
-                            value: pillar.valueText,
-                            progress: pillar.progress
-                        )
+            VStack(spacing: 0) {
+                ForEach(store.pillars) { pillar in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(pillar.title)
+                            .font(.display(TypeScale.small, .regular))
+                            .foregroundStyle(AppColor.textSecondary)
+                            .frame(width: 62, alignment: .leading)
+                        Spacer(minLength: 8)
+                        Text(pillar.valueText)
+                            .font(.number(TypeScale.small, .medium))
+                            .foregroundStyle(AppColor.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .padding(.vertical, 11)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(AppColor.stroke).frame(height: 1)
                     }
                 }
             }
         }
-        .card(elevated: true)
+        .card()
+    }
+
+    private var lastNightSummary: String {
+        guard let night = store.lastNight else { return "No sleep logged" }
+        return String(format: "%.1f h sleep", night.hours)
     }
 
     // MARK: Focus hero
@@ -182,12 +197,12 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 10) {
                 TagLabel(text: store.todayWorkoutMinutes > 0 ? "Done today" : "Today's focus")
                 Text(store.todayWorkoutMinutes > 0 ? "Session logged" : "Push day")
-                    .font(.display(24, .bold))
+                    .font(.display(26, .semibold))
                     .foregroundStyle(Color.white)
                 Text(store.todayWorkoutMinutes > 0
                      ? "\(store.todayWorkoutMinutes) min of training. Recovery is part of the plan."
                      : "Chest, shoulders and triceps. 45 minutes, 5 exercises.")
-                    .font(.display(12, .regular))
+                    .font(.display(TypeScale.small, .regular))
                     .foregroundStyle(Color.white.opacity(0.78))
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -198,7 +213,7 @@ struct HomeView: View {
                         Image(systemName: "play.fill").font(.system(size: 10, weight: .bold))
                         Text("Log a workout").font(.display(13, .semibold))
                     }
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(AppColor.inkOnAccent)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 38)
                     .background(Capsule().fill(AppColor.accent))
@@ -251,36 +266,39 @@ struct HomeView: View {
     // MARK: Water
 
     private var waterCard: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                ProgressRing(progress: store.waterProgress, lineWidth: 6, tint: AppColor.water)
-                    .frame(width: 52, height: 52)
-                Image(systemName: "drop.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(AppColor.water)
-            }
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Water")
-                    .font(.display(14, .semibold))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline) {
+                Eyebrow(text: "Water")
+                Spacer()
                 Text("\(store.water) of \(store.waterGoal) glasses")
-                    .font(.display(11, .regular))
-                    .foregroundStyle(AppColor.textSecondary)
+                    .font(.display(TypeScale.small, .regular))
+                    .foregroundStyle(AppColor.textTertiary)
             }
 
-            Spacer(minLength: 0)
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(String(format: "%.2f L", Double(store.water) * 0.25))
+                        .font(.number(24, .medium))
+                        .foregroundStyle(AppColor.textPrimary)
+                    Text("250 ml each glass")
+                        .font(.display(TypeScale.small, .regular))
+                        .foregroundStyle(AppColor.textSecondary)
+                }
 
-            Button {
-                withAnimation(Motion.spring) { store.addWater() }
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Color.black)
-                    .frame(width: Layout.minTap, height: Layout.minTap)
-                    .background(Circle().fill(AppColor.water))
+                Spacer(minLength: 0)
+
+                Button {
+                    withAnimation(Motion.spring) { store.addWater() }
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(AppColor.inkOnAccent)
+                        .frame(width: Layout.minTap, height: Layout.minTap)
+                        .background(Circle().fill(AppColor.accent))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Add a glass of water")
             }
-            .buttonStyle(PressableStyle())
-            .accessibilityLabel("Add a glass of water")
         }
         .card()
     }
@@ -296,10 +314,10 @@ struct HomeView: View {
             ForEach(store.habits.prefix(3)) { habit in
                 HStack(spacing: 10) {
                     Image(systemName: habit.symbol)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(habit.tint)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(habit.tint.opacity(0.13)))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(AppColor.textSecondary)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(AppColor.canvasLift))
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(habit.title)
@@ -410,7 +428,7 @@ struct PillarCard: View {
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.07))
+                    Capsule().fill(AppColor.canvasLift)
                     Capsule()
                         .fill(pillar.tint)
                         .frame(width: max(geo.size.width * CGFloat(min(max(pillar.progress, 0), 1)), 4))
@@ -427,5 +445,5 @@ struct PillarCard: View {
 #Preview {
     HomeView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

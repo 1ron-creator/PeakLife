@@ -37,13 +37,12 @@ struct RootTabView: View {
         .tint(AppColor.accent)
     }
 
-    /// Crystal dock look for the native tab bar: translucent, hairline rim, lime selected item.
+    /// Paper tab bar: warm off-white, one hairline, deep-green selected item.
     private static func styleTabBar() {
         let appearance = UITabBarAppearance()
-        appearance.configureWithTransparentBackground()
-        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterialDark)
-        appearance.backgroundColor = UIColor(red: 0.03, green: 0.04, blue: 0.03, alpha: 0.55)
-        appearance.shadowColor = UIColor.white.withAlphaComponent(0.10)
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = UIColor(AppColor.canvas)
+        appearance.shadowColor = UIColor.black.withAlphaComponent(0.10)
 
         styleItems(appearance.stackedLayoutAppearance)
         styleItems(appearance.inlineLayoutAppearance)
@@ -54,7 +53,7 @@ struct RootTabView: View {
     }
 
     private static func styleItems(_ item: UITabBarItemAppearance) {
-        let dim = UIColor.white.withAlphaComponent(0.45)
+        let dim = UIColor(AppColor.textTertiary)
         let lime = UIColor(AppColor.accent)
         item.normal.iconColor = dim
         item.normal.titleTextAttributes = [.foregroundColor: dim]
@@ -66,5 +65,5 @@ struct RootTabView: View {
 #Preview {
     RootTabView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

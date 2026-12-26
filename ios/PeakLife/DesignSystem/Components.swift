@@ -1,7 +1,7 @@
 import SwiftUI
 
 // MARK: - Canvas
-// Flat dark background. No glow, no ambient colour.
+// Flat warm paper. No glow, no ambient colour.
 
 struct ScreenCanvas: View {
     /// Kept so existing call sites compile. The canvas no longer glows.
@@ -14,7 +14,8 @@ struct ScreenCanvas: View {
     }
 }
 
-// MARK: - Surface
+// MARK: - Surfaces
+// Flat white cards with one hairline border. No blur, no shadow.
 
 enum GlassWeight {
     case quiet, regular, strong
@@ -31,15 +32,19 @@ struct GlassSurface: ViewModifier {
         content
             .padding(padding ?? 0)
             .background(shape.fill(surface))
-            .overlay(shape.strokeBorder(AppColor.stroke, lineWidth: 1))
+            .overlay(shape.strokeBorder(border, lineWidth: 1))
     }
 
     private var surface: Color {
         switch weight {
-        case .quiet: return Color.white.opacity(0.045)
+        case .quiet: return AppColor.canvasLift
         case .regular: return AppColor.card
         case .strong: return AppColor.cardElevated
         }
+    }
+
+    private var border: Color {
+        weight == .quiet ? Color.clear : AppColor.stroke
     }
 }
 
@@ -49,32 +54,24 @@ struct GlassCapsule: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             Capsule(style: .continuous)
-                .fill(surface)
+                .fill(weight == .quiet ? AppColor.card : AppColor.canvasLift)
                 .overlay(Capsule(style: .continuous).strokeBorder(AppColor.stroke, lineWidth: 1))
-        }
-    }
-
-    private var surface: Color {
-        switch weight {
-        case .quiet: return Color.white.opacity(0.05)
-        case .regular: return AppColor.card
-        case .strong: return AppColor.cardElevated
         }
     }
 }
 
 extension View {
-    /// Crystal glass panel. `radius` should follow the nested-radius rule.
+    /// Paper card. `radius` follows the restrained radius scale.
     func glass(_ weight: GlassWeight = .regular, radius: CGFloat = Layout.cardRadius) -> some View {
         modifier(GlassSurface(weight: weight, radius: radius, padding: nil))
     }
 
-    /// Crystal glass pill for small controls and badges.
+    /// Quiet pill for small controls and badges.
     func glassCapsule(_ weight: GlassWeight = .quiet) -> some View {
         modifier(GlassCapsule(weight: weight))
     }
 
-    /// Glass panel with the shared card padding inside it.
+    /// Card with the shared padding inside it.
     func card(elevated: Bool = false, radius: CGFloat = Layout.cardRadius) -> some View {
         modifier(CardSurface(elevated: elevated, radius: radius))
     }
@@ -87,7 +84,7 @@ struct CardSurface: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(Layout.cardPadding)
-            .glass(elevated ? .strong : .regular, radius: radius)
+            .glass(.regular, radius: radius)
     }
 }
 
@@ -102,18 +99,18 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.display(TypeScale.title, .semibold))
-                .tracking(TypeScale.title * -0.03)
+                .tracking(TypeScale.title * -0.02)
                 .foregroundStyle(AppColor.textPrimary)
             Spacer(minLength: Layout.sp2)
             if let trailing = trailing {
                 Button {
                     action?()
                 } label: {
-                    HStack(spacing: 2) {
+                    HStack(spacing: 3) {
                         Text(trailing)
-                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                     }
-                    .font(.display(13, .semibold))
+                    .font(.display(13, .medium))
                     .foregroundStyle(AppColor.textSecondary)
                     .frame(minHeight: Layout.minTap, alignment: .trailing)
                 }
@@ -124,38 +121,52 @@ struct SectionHeader: View {
     }
 }
 
+// MARK: - Small label above a value
+
+struct Eyebrow: View {
+    var text: String
+
+    var body: some View {
+        Text(text)
+            .font(.display(TypeScale.micro, .semibold))
+            .tracking(1.0)
+            .textCase(.uppercase)
+            .foregroundStyle(AppColor.textTertiary)
+    }
+}
+
 // MARK: - Metric tile
 
 struct MetricTile: View {
-    var icon: String
+    var icon: String? = nil
     var title: String
     var value: String
     var unit: String? = nil
     var tint: Color = AppColor.textPrimary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Layout.sp2) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
+            if let icon = icon {
                 Image(systemName: icon)
-                    .font(.system(size: 10, weight: .semibold))
-                Text(title)
-                    .font(.display(TypeScale.micro, .medium))
-                    .lineLimit(1)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(AppColor.textTertiary)
             }
-            .foregroundStyle(AppColor.textSecondary)
-
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.number(19, .semibold))
+                    .font(.number(22, .medium))
                     .foregroundStyle(tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let unit = unit {
                     Text(unit)
-                        .font(.display(TypeScale.micro, .medium))
+                        .font(.display(TypeScale.small, .regular))
                         .foregroundStyle(AppColor.textTertiary)
                 }
             }
+            Text(title)
+                .font(.display(TypeScale.small, .regular))
+                .foregroundStyle(AppColor.textSecondary)
+                .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Layout.nestedPadding)
@@ -175,14 +186,14 @@ struct PrimaryPillButton: View {
             HStack(spacing: Layout.sp2) {
                 if let systemImage = systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 14, weight: .semibold))
                 }
                 Text(title)
                     .font(.display(16, .semibold))
             }
             .foregroundStyle(AppColor.inkOnAccent)
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 54)
+            .frame(minHeight: 52)
             .background(Capsule(style: .continuous).fill(AppColor.accent))
         }
         .buttonStyle(PressableStyle())
@@ -198,30 +209,28 @@ struct GhostPillButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage = systemImage {
-                    Image(systemName: systemImage).font(.system(size: 12, weight: .bold))
+                    Image(systemName: systemImage).font(.system(size: 12, weight: .semibold))
                 }
-                Text(title).font(.display(TypeScale.body, .semibold))
+                Text(title).font(.display(TypeScale.small, .semibold))
             }
             .foregroundStyle(AppColor.textPrimary)
             .padding(.horizontal, Layout.sp4)
             .frame(minHeight: Layout.minTap)
             .background {
                 Capsule(style: .continuous)
-                    .fill(Color.white.opacity(0.06))
-                    .overlay(Capsule(style: .continuous).strokeBorder(AppColor.stroke, lineWidth: 1))
+                    .strokeBorder(AppColor.strokeStrong, lineWidth: 1)
             }
         }
         .buttonStyle(PressableStyle())
     }
 }
 
-/// Press: scale down plus a specular lift, transform and opacity only.
+/// Press: a small scale change. Transform and opacity only.
 struct PressableStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.965 : 1)
-            .brightness(configuration.isPressed ? 0.06 : 0)
-            .opacity(configuration.isPressed ? 0.94 : 1)
+            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
             .animation(Motion.fast, value: configuration.isPressed)
     }
 }
@@ -236,16 +245,16 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.display(13, .semibold))
+                .font(.display(TypeScale.small, .medium))
                 .foregroundStyle(isSelected ? AppColor.inkOnAccent : AppColor.textSecondary)
                 .padding(.horizontal, Layout.nestedPadding)
-                .frame(minHeight: 38)
+                .frame(minHeight: 34)
                 .background {
                     Capsule(style: .continuous)
-                        .fill(isSelected ? AppColor.accent : Color.white.opacity(0.06))
+                        .fill(isSelected ? AppColor.textPrimary : Color.clear)
                         .overlay(
                             Capsule(style: .continuous)
-                                .strokeBorder(isSelected ? Color.clear : AppColor.stroke, lineWidth: 1)
+                                .strokeBorder(isSelected ? Color.clear : AppColor.strokeStrong, lineWidth: 1)
                         )
                 }
         }
@@ -257,7 +266,7 @@ struct Chip: View {
 
 struct PhotoHero<Content: View>: View {
     var imageName: String
-    var height: CGFloat = 190
+    var height: CGFloat = 240
     /// Edge-to-edge: escapes the screen gutter and drops the rounded corners.
     var bleed: Bool = false
     @ViewBuilder var content: () -> Content
@@ -286,12 +295,6 @@ struct PhotoHero<Content: View>: View {
         .frame(height: height)
         .frame(maxWidth: .infinity)
         .clipShape(shape)
-        .overlay {
-            if !bleed {
-                RoundedRectangle(cornerRadius: Layout.radiusLG, style: .continuous)
-                    .strokeBorder(AppColor.stroke, lineWidth: 1)
-            }
-        }
         .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
     }
 }
@@ -300,21 +303,14 @@ struct PhotoHero<Content: View>: View {
 
 struct TagLabel: View {
     var text: String
-    var tint: Color = AppColor.accent
+    var tint: Color = Color.white
 
     var body: some View {
         Text(text)
             .font(.display(10, .semibold))
             .textCase(.uppercase)
-            .tracking(0.8)
-            .foregroundStyle(tint)
-            .padding(.horizontal, Layout.sp2)
-            .padding(.vertical, 5)
-            .background {
-                Capsule(style: .continuous)
-                    .fill(tint.opacity(0.14))
-                    .overlay(Capsule(style: .continuous).strokeBorder(tint.opacity(0.28), lineWidth: 1))
-            }
+            .tracking(0.9)
+            .foregroundStyle(tint.opacity(0.92))
     }
 }
 
@@ -325,13 +321,12 @@ struct CheckCircle: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(AppColor.card)
+                .fill(isOn ? tint : Color.clear)
             Circle()
                 .strokeBorder(isOn ? tint : AppColor.strokeStrong, lineWidth: 1.5)
             if isOn {
-                Circle().fill(tint).frame(width: 15, height: 15)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 8, weight: .black))
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(AppColor.inkOnAccent)
             }
         }
@@ -352,7 +347,7 @@ struct EmptyHint: View {
                 .font(.system(size: 22, weight: .regular))
                 .foregroundStyle(AppColor.textTertiary)
             Text(title)
-                .font(.display(15, .semibold))
+                .font(.display(TypeScale.body, .semibold))
                 .foregroundStyle(AppColor.textPrimary)
             Text(message)
                 .font(.display(TypeScale.small, .regular))
@@ -371,16 +366,13 @@ struct ScreenTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.sp1) {
+            if let subtitle = subtitle {
+                Eyebrow(text: subtitle)
+            }
             Text(title)
-                .font(.display(TypeScale.displayXL, .bold))
+                .font(.display(TypeScale.displayXL, .semibold))
                 .tracking(TypeScale.displayXL * -0.03)
                 .foregroundStyle(AppColor.textPrimary)
-            if let subtitle = subtitle {
-                Text(subtitle)
-                    .font(.display(13, .regular))
-                    .foregroundStyle(AppColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

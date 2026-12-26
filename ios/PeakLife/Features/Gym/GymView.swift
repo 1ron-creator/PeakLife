@@ -325,5 +325,5 @@ struct WorkoutLogSheet: View {
 #Preview {
     GymView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

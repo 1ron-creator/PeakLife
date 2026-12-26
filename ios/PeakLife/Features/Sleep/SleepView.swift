@@ -235,5 +235,5 @@ struct SleepLogSheet: View {
 #Preview {
     SleepView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }

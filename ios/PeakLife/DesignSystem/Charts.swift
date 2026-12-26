@@ -32,7 +32,7 @@ struct WeekBars: View {
                             .frame(height: barHeight(for: index))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                    .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                                    .strokeBorder(AppColor.stroke, lineWidth: 1)
                             )
                     }
                     .frame(maxWidth: .infinity)
@@ -105,7 +105,7 @@ struct ScoreLine: View {
                     areaPath(normalized, in: rect)
                         .fill(
                             LinearGradient(
-                                colors: [tint.opacity(0.30), tint.opacity(0.02)],
+                                colors: [tint.opacity(0.14), tint.opacity(0.01)],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -115,8 +115,8 @@ struct ScoreLine: View {
                     linePath(normalized)
                         .trim(from: 0, to: drawn)
                         .stroke(
-                            LinearGradient(colors: [tint.opacity(0.45), tint, Color.white.opacity(0.9)], startPoint: .leading, endPoint: .trailing),
-                            style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
+                            tint,
+                            style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round)
                         )
 
                     ForEach(normalized.indices, id: \.self) { index in
@@ -248,15 +248,9 @@ struct MacroBar: View {
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule(style: .continuous).fill(Color.white.opacity(0.07))
+                    Capsule(style: .continuous).fill(AppColor.canvasLift)
                     Capsule(style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [tint.opacity(0.65), tint],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
+                        .fill(tint)
                         .frame(width: max(geo.size.width * CGFloat(ratio), 4))
                         .animation(Motion.base, value: ratio)
                 }
@@ -300,7 +294,7 @@ struct LegendRow: View {
                 Spacer(minLength: 0)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.07))
+                        Capsule().fill(AppColor.canvasLift)
                         Capsule()
                             .fill(color)
                             .frame(width: max(geo.size.width * CGFloat(min(max(progress, 0), 1)), 3))

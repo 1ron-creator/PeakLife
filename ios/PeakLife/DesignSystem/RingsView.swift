@@ -7,7 +7,7 @@ struct ProgressRing: View {
     var progress: Double
     var lineWidth: CGFloat = 12
     var tint: Color
-    var track: Color = Color.white.opacity(0.08)
+    var track: Color = AppColor.stroke
     var glow: Bool = false
     var animate: Bool = true
 
@@ -24,21 +24,12 @@ struct ProgressRing: View {
             Circle()
                 .trim(from: 0, to: max(min(shown, 1), 0.0001))
                 .stroke(
-                    AngularGradient(
-                        colors: [
-                            tint.opacity(0.35),
-                            tint.opacity(0.95),
-                            tint,
-                            Color.white.opacity(0.85),
-                            tint.opacity(0.75)
-                        ],
-                        center: .center
-                    ),
+                    tint,
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
 
-            // Specular hairline on the track edge.
+            // Hairline on the track edge.
             Circle()
                 .strokeBorder(AppColor.stroke, lineWidth: 1)
         }

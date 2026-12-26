@@ -85,7 +85,7 @@ struct HabitsView: View {
                         Text(isRunning ? "Pause" : "Start")
                             .font(.display(14, .semibold))
                     }
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(AppColor.inkOnAccent)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
                     .background(Capsule().fill(AppColor.accent))
@@ -153,5 +153,5 @@ struct HabitsView: View {
 #Preview {
     HabitsView()
         .environmentObject(AppStore())
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
 }
