@@ -1,10 +1,10 @@
-const CACHE = "peaklife-v5";
+const CACHE = "peaklife-v6";
 const SHELL = [
   "/",
   "/index.html",
-  "/theme.css?v=4",
-  "/styles.css?v=4",
-  "/app.js",
+  "/theme.css?v=5",
+  "/styles.css?v=5",
+  "/app.js?v=5",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",

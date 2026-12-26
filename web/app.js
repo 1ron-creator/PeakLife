@@ -355,7 +355,7 @@ function gymScreen() {
         <div class="grow">
           <div class="between"><b style="font-size:14px;font-weight:600">${esc(w.title)}</b><span class="tiny">${relDate(w.date)}</span></div>
           <div class="tiny" style="margin-top:2px">${esc(w.focus)} · ${w.duration} min</div>
-          <div class="tiny" style="margin-top:4px">${w.exercises.map((e) => `${esc(e.name)} ${e.sets}×${e.reps} · ${e.kg} kg`).join(" &nbsp;·&nbsp; ")}</div>
+          <div style="margin-top:6px">${w.exercises.map((e) => `<div class="between" style="padding:2px 0"><span class="tiny">${esc(e.name)}</span><span class="tiny num">${e.sets}×${e.reps} · ${e.kg} kg</span></div>`).join("")}</div>
         </div>
       </div>`).join("")}
     </div>

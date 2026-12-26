@@ -206,7 +206,7 @@ img { display: block; }
 
 .bars { display: flex; align-items: flex-end; gap: var(--sp-2); height: 88px; }
 .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
-.bars .bar { width: 100%; border-radius: 6px; background: var(--surface-3); transition: background var(--sp-base); }
+.bars .bar { width: min(100%, 46px); border-radius: 6px; background: var(--surface-3); transition: background var(--sp-base); }
 .bars .lab { font-size: 10px; color: var(--ink-3); font-weight: 500; letter-spacing: 0.04em; }
 
 /* ---------- quiet tiles ---------- */
@@ -413,8 +413,29 @@ input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .score .value { font-size: 72px; }
   .grid2 { grid-template-columns: 1fr 1fr; }
   .card { padding: var(--sp-5); }
-  .tabbar { left: 50%; right: auto; transform: translateX(-50%); bottom: 20px; width: auto; border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px 8px; background: rgba(247, 245, 240, 0.94); }
-  .tabbar .inner { grid-template-columns: repeat(5, 96px); }
+  /* Desktop: the dock becomes a top navigation bar. */
+  .tabbar {
+    top: 0; bottom: auto; left: 0; right: 0;
+    border-top: 0; border-bottom: 1px solid var(--line);
+    padding: 0 var(--sp-8);
+    background: rgba(247, 245, 240, 0.96);
+  }
+  .tabbar .inner {
+    max-width: 1080px;
+    grid-template-columns: repeat(5, auto);
+    justify-content: flex-end;
+    gap: var(--sp-6);
+    padding: 0;
+  }
+  .tabbar button {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 62px;
+    padding: 0;
+    font-size: var(--t-small);
+  }
+  .tabbar button.active { color: var(--accent); }
+  .screen { padding-top: 96px; }
   .sheet { max-width: 560px; border-radius: var(--r-xl); bottom: 24px; }
 }
 
