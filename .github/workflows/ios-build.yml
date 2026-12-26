@@ -55,6 +55,47 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build 2>&1 | tee "$LOG"
 
+      - name: Start simulator and take screenshots
+        env:
+          BUNDLE_ID: com.freebuff.peaklife
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/PeakLife.app"
+          test -d "$APP" || { echo "No app bundle at $APP"; exit 1; }
+
+          DEVICE=$(xcrun simctl list devices available \
+            | grep -E "^[[:space:]]+iPhone " \
+            | grep -m1 -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
+          test -n "$DEVICE" || { echo "No iPhone simulator found"; exit 1; }
+          echo "Using simulator $DEVICE"
+
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          mkdir -p screenshots
+
+          # A fresh install opens on onboarding.
+          xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot screenshots/01-onboarding.png
+
+          # Mark onboarding as done in the app's own settings file,
+          # then restart the simulator so the app reads the new value.
+          xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
+          CONTAINER=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE_ID" data)
+          PREFS="$CONTAINER/Library/Preferences/$BUNDLE_ID"
+          mkdir -p "$(dirname "$PREFS")"
+          defaults write "$PREFS" peaklife.onboarded -bool true
+          xcrun simctl shutdown "$DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+          xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
+          sleep 8
+          xcrun simctl io "$DEVICE" screenshot screenshots/02-home.png
+
+          ls -l screenshots
+
       - name: Write error summary
         if: always()
         env:
@@ -81,5 +122,14 @@ jobs:
         with:
           name: ios-build-log
           path: ${{ runner.temp }}/build.log
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: peaklife-screenshots
+          path: screenshots/*.png
           if-no-files-found: warn
           retention-days: 7
