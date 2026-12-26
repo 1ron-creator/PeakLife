@@ -8,11 +8,11 @@ on:
   push:
     paths:
       - "ios/**"
-      - ".github/workflows/ios-build.yml"
+      - ".github/**"
   pull_request:
     paths:
       - "ios/**"
-      - ".github/workflows/ios-build.yml"
+      - ".github/**"
   workflow_dispatch:
 
 permissions:
