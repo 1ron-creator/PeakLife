@@ -45,16 +45,21 @@ struct RootTabView: View {
         appearance.backgroundColor = UIColor(red: 0.03, green: 0.04, blue: 0.03, alpha: 0.55)
         appearance.shadowColor = UIColor.white.withAlphaComponent(0.10)
 
-        let item = appearance.stackedLayoutAppearance
-        item.normal.iconColor = UIColor.white.withAlphaComponent(0.45)
-        item.normal.titleTextAttributes = [.foregroundColor: UIColor.white.withAlphaComponent(0.45)]
-        item.selected.iconColor = UIColor(AppColor.accent)
-        item.selected.titleTextAttributes = [.foregroundColor: UIColor(AppColor.accent)]
-        item.inlineLayoutAppearance = item
-        item.compactInlineLayoutAppearance = item
+        styleItems(appearance.stackedLayoutAppearance)
+        styleItems(appearance.inlineLayoutAppearance)
+        styleItems(appearance.compactInlineLayoutAppearance)
 
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
+
+    private static func styleItems(_ item: UITabBarItemAppearance) {
+        let dim = UIColor.white.withAlphaComponent(0.45)
+        let lime = UIColor(AppColor.accent)
+        item.normal.iconColor = dim
+        item.normal.titleTextAttributes = [.foregroundColor: dim]
+        item.selected.iconColor = lime
+        item.selected.titleTextAttributes = [.foregroundColor: lime]
     }
 }
 
