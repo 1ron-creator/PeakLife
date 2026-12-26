@@ -96,7 +96,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: Layout.sp2) {
                     TagLabel(text: "All in one")
                     Text("PeakLife")
-                        .font(.display(44, .bold))
+                        .font(.display(44, .semibold))
                         .tracking(-1.32)
                         .foregroundStyle(Color.white)
                     Text(Copy.tagline)

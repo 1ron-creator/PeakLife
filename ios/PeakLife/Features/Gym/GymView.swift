@@ -16,7 +16,7 @@ struct GymView: View {
                         VStack(alignment: .leading, spacing: Layout.sp2) {
                             TagLabel(text: "Week 3")
                             Text("Build the base")
-                                .font(.display(26, .bold))
+                                .font(.display(26, .semibold))
                                 .tracking(-0.78)
                                 .foregroundStyle(Color.white)
                             Text("4 sessions planned · 2 done")
@@ -164,7 +164,7 @@ struct WorkoutLogSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TagLabel(text: "Session")
                     Text("Train hard, then log it")
-                        .font(.display(18, .bold))
+                        .font(.display(18, .semibold))
                         .foregroundStyle(Color.white)
                 }
             }

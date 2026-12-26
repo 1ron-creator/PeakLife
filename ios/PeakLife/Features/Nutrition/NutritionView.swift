@@ -59,17 +59,9 @@ struct NutritionView: View {
 
                 Spacer(minLength: 0)
 
-                ZStack {
-                    ProgressRing(
-                        progress: store.targets.calories > 0 ? Double(store.caloriesEaten) / Double(store.targets.calories) : 0,
-                        lineWidth: 7,
-                        tint: AppColor.accent
-                    )
-                    .frame(width: 62, height: 62)
-                    Image(systemName: "fork.knife")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Color.white)
-                }
+                Text(String(format: "%d kcal left", max(store.targets.calories - store.caloriesEaten, 0)))
+                    .font(.display(TypeScale.small, .medium))
+                    .foregroundStyle(Color.white.opacity(0.8))
             }
         }
     }
@@ -221,7 +213,7 @@ struct MealLogSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TagLabel(text: "Portion")
                     Text("Weigh it, then log it")
-                        .font(.display(18, .bold))
+                        .font(.display(18, .semibold))
                         .foregroundStyle(Color.white)
                 }
             }

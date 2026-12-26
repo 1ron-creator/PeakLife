@@ -3,6 +3,7 @@ import SwiftUI
 struct ProgressScreen: View {
     @EnvironmentObject private var store: AppStore
     @State private var showProfile = false
+    @State private var showAppearance = false
 
     var body: some View {
         ZStack {
@@ -13,9 +14,9 @@ struct ProgressScreen: View {
                     header
                     photoHero
                     scoreCard
-                    measurementRow
                     workoutsCard
                     reportCard
+                    careCard
                     photosCard
                 }
                 .padding(.horizontal, Layout.screenPadding)
@@ -30,6 +31,36 @@ struct ProgressScreen: View {
                 .presentationCornerRadius(Layout.radiusXL)
                 .presentationBackground(AppColor.sheet)
         }
+        .sheet(isPresented: $showAppearance) {
+            AppearanceView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(Layout.radiusXL)
+                .presentationBackground(AppColor.sheet)
+        }
+    }
+
+    private var careCard: some View {
+        Button {
+            showAppearance = true
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Skin & posture")
+                        .font(.display(TypeScale.body, .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                    Text("Daily care steps and focus sessions")
+                        .font(.display(TypeScale.small, .regular))
+                        .foregroundStyle(AppColor.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(AppColor.textTertiary)
+            }
+            .card()
+        }
+        .buttonStyle(PressableStyle())
     }
 
     private var header: some View {
@@ -54,7 +85,7 @@ struct ProgressScreen: View {
             VStack(alignment: .leading, spacing: 5) {
                 TagLabel(text: "Week 3")
                 Text("Show up every day")
-                    .font(.display(21, .bold))
+                    .font(.display(21, .semibold))
                     .foregroundStyle(Color.white)
                 Text("Each session and each night of sleep feeds your score.")
                     .font(.display(11, .regular))

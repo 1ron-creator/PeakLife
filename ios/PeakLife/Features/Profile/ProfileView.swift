@@ -21,7 +21,7 @@ struct ProfileView: View {
                     .frame(width: 58, height: 58)
                     .overlay(Circle().strokeBorder(AppColor.strokeStrong, lineWidth: 1))
                 Text("A")
-                    .font(.display(24, .bold))
+                    .font(.display(24, .semibold))
                     .foregroundStyle(AppColor.inkOnAccent)
             }
 

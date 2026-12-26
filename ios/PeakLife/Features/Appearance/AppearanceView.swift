@@ -14,7 +14,7 @@ struct SheetShell<Content: View>: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title)
-                            .font(.display(24, .bold))
+                            .font(.display(24, .semibold))
                             .foregroundStyle(AppColor.textPrimary)
                         if let subtitle = subtitle {
                             Text(subtitle)
@@ -68,7 +68,7 @@ struct AppearanceView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     TagLabel(text: "Daily readiness")
                     Text("Move well, recover well")
-                        .font(.display(19, .bold))
+                        .font(.display(19, .semibold))
                         .foregroundStyle(Color.white)
                 }
             }

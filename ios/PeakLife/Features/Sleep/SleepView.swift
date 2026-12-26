@@ -92,11 +92,16 @@ struct SleepView: View {
                 }
             }
 
-            HStack(spacing: 8) {
-                MetricTile(icon: "bed.double.fill", title: "In bed", value: store.lastNight.map { String(format: "%.1f", $0.hours) } ?? "0", unit: "h")
-                MetricTile(icon: "waveform.path.ecg", title: "Deep", value: store.lastNight.map { String(format: "%.1f", $0.deepHours) } ?? "0", unit: "h", tint: AppColor.sleep)
-                MetricTile(icon: "brain.head.profile", title: "REM", value: store.lastNight.map { String(format: "%.1f", $0.remHours) } ?? "0", unit: "h", tint: AppColor.mind)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("Deep sleep")
+                    .font(.display(TypeScale.small, .regular))
+                    .foregroundStyle(AppColor.textSecondary)
+                Spacer(minLength: 8)
+                Text("\(store.lastNight.map { String(format: "%.1f", $0.deepHours) } ?? "0") h")
+                    .font(.number(TypeScale.small, .medium))
+                    .foregroundStyle(AppColor.textPrimary)
             }
+            .padding(.top, 2)
         }
         .card(elevated: true)
     }
