@@ -44,9 +44,7 @@ struct GlassSurface: ViewModifier {
         }
     }
 
-    private var border: Color {
-        weight == .quiet ? Color.clear : Color.clear
-    }
+    private var border: Color { Color.clear }
 }
 
 struct GlassCapsule: ViewModifier {
