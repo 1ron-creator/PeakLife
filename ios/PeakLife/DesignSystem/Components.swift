@@ -1,45 +1,20 @@
 import SwiftUI
 
-// MARK: - Ambient canvas
-// Gives the glass something real to refract. Fixed, non-interactive.
+// MARK: - Canvas
+// Flat dark background. No glow, no ambient colour.
 
 struct ScreenCanvas: View {
+    /// Kept so existing call sites compile. The canvas no longer glows.
     var glow: Color = AppColor.accent
 
     var body: some View {
-        ZStack {
-            AppColor.canvas
-
-            GeometryReader { geo in
-                let w = max(geo.size.width, 1)
-                ZStack {
-                    RadialGradient(
-                        colors: [glow.opacity(0.13), .clear],
-                        center: UnitPoint(x: 0.12, y: -0.06),
-                        startRadius: 0,
-                        endRadius: w * 0.90
-                    )
-                    RadialGradient(
-                        colors: [AppColor.sleep.opacity(0.14), .clear],
-                        center: UnitPoint(x: 0.96, y: 0.10),
-                        startRadius: 0,
-                        endRadius: w * 0.85
-                    )
-                    RadialGradient(
-                        colors: [AppColor.water.opacity(0.10), .clear],
-                        center: UnitPoint(x: 0.50, y: 1.08),
-                        startRadius: 0,
-                        endRadius: w * 1.05
-                    )
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+        AppColor.canvas
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
     }
 }
 
-// MARK: - Glass surface
+// MARK: - Surface
 
 enum GlassWeight {
     case quiet, regular, strong
@@ -55,32 +30,16 @@ struct GlassSurface: ViewModifier {
 
         content
             .padding(padding ?? 0)
-            .background {
-                ZStack {
-                    shape.fill(.ultraThinMaterial)
-                    shape.fill(weight == .strong ? Glass.baseSolid : Glass.base)
-                    shape.fill(fill)
-                }
-            }
-            .overlay {
-                shape.strokeBorder(rim, lineWidth: 1)
-            }
-            // Shadows sit outside the clip, so they stay crisp instead of being cut.
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.55), radius: 22, x: 0, y: 14)
-            .shadow(color: .black.opacity(0.35), radius: 4, x: 0, y: 2)
+            .background(shape.fill(surface))
+            .overlay(shape.strokeBorder(AppColor.stroke, lineWidth: 1))
     }
 
-    private var fill: LinearGradient {
+    private var surface: Color {
         switch weight {
-        case .quiet: return Glass.fillQuiet
-        case .regular: return Glass.fill
-        case .strong: return Glass.fillStrong
+        case .quiet: return Color.white.opacity(0.045)
+        case .regular: return AppColor.card
+        case .strong: return AppColor.cardElevated
         }
-    }
-
-    private var rim: LinearGradient {
-        weight == .quiet ? Glass.rimSoft : Glass.rim
     }
 }
 
@@ -89,25 +48,18 @@ struct GlassCapsule: ViewModifier {
 
     func body(content: Content) -> some View {
         content.background {
-            ZStack {
-                Capsule(style: .continuous).fill(.ultraThinMaterial)
-                Capsule(style: .continuous).fill(weight == .strong ? Glass.baseSolid : Glass.base)
-                Capsule(style: .continuous).fill(capsuleFill)
-                Capsule(style: .continuous).strokeBorder(capsuleRim, lineWidth: 1)
-            }
+            Capsule(style: .continuous)
+                .fill(surface)
+                .overlay(Capsule(style: .continuous).strokeBorder(AppColor.stroke, lineWidth: 1))
         }
     }
 
-    private var capsuleFill: LinearGradient {
+    private var surface: Color {
         switch weight {
-        case .quiet: return Glass.fillQuiet
-        case .regular: return Glass.fill
-        case .strong: return Glass.fillStrong
+        case .quiet: return Color.white.opacity(0.05)
+        case .regular: return AppColor.card
+        case .strong: return AppColor.cardElevated
         }
-    }
-
-    private var capsuleRim: LinearGradient {
-        weight == .quiet ? Glass.rimSoft : Glass.rim
     }
 }
 
@@ -231,28 +183,7 @@ struct PrimaryPillButton: View {
             .foregroundStyle(AppColor.inkOnAccent)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 54)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [AppColor.accentBright, AppColor.accent, AppColor.accentDeep],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            )
-            .overlay(
-                Capsule(style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.55), Color.white.opacity(0.04)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1
-                    )
-            )
-            .shadow(color: AppColor.accent.opacity(0.30), radius: 18, x: 0, y: 10)
+            .background(Capsule(style: .continuous).fill(AppColor.accent))
         }
         .buttonStyle(PressableStyle())
     }
@@ -275,12 +206,9 @@ struct GhostPillButton: View {
             .padding(.horizontal, Layout.sp4)
             .frame(minHeight: Layout.minTap)
             .background {
-                ZStack {
-                    Capsule(style: .continuous).fill(.ultraThinMaterial)
-                    Capsule(style: .continuous).fill(Glass.base)
-                    Capsule(style: .continuous).fill(Glass.fillQuiet)
-                    Capsule(style: .continuous).strokeBorder(Glass.rimSoft, lineWidth: 1)
-                }
+                Capsule(style: .continuous)
+                    .fill(Color.white.opacity(0.06))
+                    .overlay(Capsule(style: .continuous).strokeBorder(AppColor.stroke, lineWidth: 1))
             }
         }
         .buttonStyle(PressableStyle())
@@ -313,24 +241,12 @@ struct Chip: View {
                 .padding(.horizontal, Layout.nestedPadding)
                 .frame(minHeight: 38)
                 .background {
-                    ZStack {
-                        Capsule(style: .continuous).fill(.ultraThinMaterial)
-                        if isSelected {
+                    Capsule(style: .continuous)
+                        .fill(isSelected ? AppColor.accent : Color.white.opacity(0.06))
+                        .overlay(
                             Capsule(style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [AppColor.accentBright, AppColor.accentDeep],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                        } else {
-                            Capsule(style: .continuous).fill(Glass.base)
-                            Capsule(style: .continuous).fill(Glass.fillQuiet)
-                        }
-                        Capsule(style: .continuous)
-                            .strokeBorder(isSelected ? Glass.rim : Glass.rimSoft, lineWidth: 1)
-                    }
+                                .strokeBorder(isSelected ? Color.clear : AppColor.stroke, lineWidth: 1)
+                        )
                 }
         }
         .buttonStyle(PressableStyle())
@@ -363,17 +279,6 @@ struct PhotoHero<Content: View>: View {
 
             Glass.photoScrim
 
-            // Top specular sweep, so the photo reads as glass, not a flat image.
-            LinearGradient(
-                colors: [Color.white.opacity(0.10), .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: height * 0.42)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .blendMode(.plusLighter)
-            .allowsHitTesting(false)
-
             content()
                 .padding(Layout.cardPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -384,7 +289,7 @@ struct PhotoHero<Content: View>: View {
         .overlay {
             if !bleed {
                 RoundedRectangle(cornerRadius: Layout.radiusLG, style: .continuous)
-                    .strokeBorder(Glass.rim, lineWidth: 1)
+                    .strokeBorder(AppColor.stroke, lineWidth: 1)
             }
         }
         .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
@@ -420,7 +325,7 @@ struct CheckCircle: View {
     var body: some View {
         ZStack {
             Circle()
-                .fill(.ultraThinMaterial)
+                .fill(AppColor.card)
             Circle()
                 .strokeBorder(isOn ? tint : AppColor.strokeStrong, lineWidth: 1.5)
             if isOn {

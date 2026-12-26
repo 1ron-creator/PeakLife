@@ -118,7 +118,6 @@ struct ScoreLine: View {
                             LinearGradient(colors: [tint.opacity(0.45), tint, Color.white.opacity(0.9)], startPoint: .leading, endPoint: .trailing),
                             style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
                         )
-                        .shadow(color: tint.opacity(0.45), radius: 6)
 
                     ForEach(normalized.indices, id: \.self) { index in
                         Circle()
@@ -259,7 +258,6 @@ struct MacroBar: View {
                             )
                         )
                         .frame(width: max(geo.size.width * CGFloat(ratio), 4))
-                        .shadow(color: tint.opacity(0.35), radius: 4, y: 1)
                         .animation(Motion.base, value: ratio)
                 }
                 .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 0.5))
@@ -283,7 +281,6 @@ struct LegendRow: View {
                 Circle()
                     .fill(color)
                     .frame(width: 7, height: 7)
-                    .shadow(color: color.opacity(0.6), radius: 3)
                 Text(title)
                     .font(.display(TypeScale.micro, .medium))
                     .foregroundStyle(AppColor.textSecondary)

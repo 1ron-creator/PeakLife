@@ -1,14 +1,14 @@
 import SwiftUI
 
 // MARK: - Single ring
-// Glass track, bright lime sweep, soft depth glow. Animates trim only.
+// Simple track and a flat sweep. Animates trim only.
 
 struct ProgressRing: View {
     var progress: Double
     var lineWidth: CGFloat = 12
     var tint: Color
     var track: Color = Color.white.opacity(0.08)
-    var glow: Bool = true
+    var glow: Bool = false
     var animate: Bool = true
 
     @State private var shown: Double = 0
@@ -37,11 +37,10 @@ struct ProgressRing: View {
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .shadow(color: glow ? tint.opacity(0.45) : Color.clear, radius: lineWidth * 0.55)
 
             // Specular hairline on the track edge.
             Circle()
-                .strokeBorder(Glass.rimSoft, lineWidth: 1)
+                .strokeBorder(AppColor.stroke, lineWidth: 1)
         }
         .onAppear {
             if animate {

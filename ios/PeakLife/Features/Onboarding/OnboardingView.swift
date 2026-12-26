@@ -45,7 +45,6 @@ struct OnboardingView: View {
                         if index == step {
                             Capsule(style: .continuous)
                                 .fill(LinearGradient(colors: [AppColor.accentBright, AppColor.accentDeep], startPoint: .leading, endPoint: .trailing))
-                                .shadow(color: AppColor.accent.opacity(0.45), radius: 8)
                         }
                     }
                     .overlay(Capsule(style: .continuous).strokeBorder(index == step ? Color.clear : Color.white.opacity(0.10), lineWidth: 1))
