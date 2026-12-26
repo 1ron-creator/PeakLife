@@ -216,7 +216,11 @@ function photo(src, height, inner, cls = "") {
 
 function bars(values, labels, color, activeIndex = -1) {
   return `<div class="bars">${values
-    .map((v, i) => `<div class="col"><div class="bar" style="height:${Math.max(v * 78, 6)}px;background:${i === activeIndex || activeIndex < 0 ? color : "rgba(255,255,255,0.12)"};opacity:${activeIndex < 0 ? 0.35 + v * 0.65 : 1}"></div><div class="lab">${labels[i]}</div></div>`)
+    .map((v, i) => {
+      const on = activeIndex < 0 ? v > 0.72 : i === activeIndex;
+      const bg = on ? color : "var(--surface-3)";
+      return `<div class="col"><div class="bar" style="height:${Math.max(v * 78, 8)}px;background:${bg}"></div><div class="lab">${labels[i]}</div></div>`;
+    })
     .join("")}</div>`;
 }
 
@@ -230,17 +234,13 @@ function quickAction(label, ic, tint, act) {
 }
 
 function header(title, sub) {
-  const m = metrics();
   return `<div class="head">
     <div class="grow">
       <p class="eyebrow">${sub || longDate()}</p>
       <h1 class="h1">${title}</h1>
     </div>
-    ${title === "Good morning" || title === "Good afternoon" || title === "Good evening"
-      ? `<span class="pill">${icon("flame", 12, "color:var(--lime)")}<span class="num">${s.streak}</span></span>
-         <button class="avatar" data-act="sheet-profile">A</button>`
-      : `<span class="pill">${icon("flame", 12, "color:var(--lime)")}<span class="num">${s.streak}</span></span>
-         <button class="avatar" data-act="sheet-profile">A</button>`}
+    <span class="pill" aria-label="Streak in days">${icon("flame", 13)}<span class="num">${s.streak}</span></span>
+    <button class="avatar" data-act="sheet-profile" aria-label="Open profile">A</button>
   </div>`;
 }
 
@@ -257,78 +257,72 @@ function sectionHead(title, action, act) {
 // ---------- screens ----------
 function homeScreen() {
   const m = metrics();
-  const avg = Math.round((m.total + 64 + 71 + 58 + 79 + 82 + 74) / 7);
   return `<div class="screen stack">
     ${header(greeting())}
 
-    <div class="card up stack">
-      <div class="between"><div><h2 class="h2">Daily score</h2><p class="tiny">${m.label}</p></div><span class="tag">Live</span></div>
-      <div class="row" style="gap:18px;align-items:center">
-        ${ring(m.total / 100, 124, 13, "var(--lime)", `<div class="big num">${m.total}</div><div class="cap">out of 100</div>`)}
-        <div class="legend">${m.pillows.map(legendRow).join("")}</div>
+    <div class="card stack">
+      <div class="between">
+        <p class="eyebrow" style="margin:0">Today</p>
+        <span class="tiny">${m.label}</span>
+      </div>
+      <div class="score">
+        <span class="value num">${m.total}</span>
+        <span class="of">/ 100</span>
+        <div class="note">
+          <b>${m.todayMin > 0 ? `${m.todayMin} min trained` : "No session yet"}</b>
+          <span>${m.sleepHours.toFixed(1)} h sleep · ${m.eaten} kcal</span>
+        </div>
+      </div>
+      <div class="rows">
+        ${m.pillows.map((p) => `<div class="r"><span class="k">${p.title}</span><span class="v">${esc(p.value)}</span></div>`).join("")}
       </div>
     </div>
 
-    ${photo("streets", 186, `
-      <span class="tag">${m.todayMin > 0 ? "Done today" : "Today's focus"}</span>
-      <h2 style="font-size:24px;font-weight:800;margin:8px 0 6px">${m.todayMin > 0 ? "Session logged" : "Push day"}</h2>
+    ${photo("streets", 250, `
+      <span class="tag">${m.todayMin > 0 ? "Done today" : "Next session"}</span>
+      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">${m.todayMin > 0 ? "Session logged" : "Push day"}</h2>
       <p>${m.todayMin > 0 ? `${m.todayMin} min of training. Recovery is part of the plan.` : "Chest, shoulders and triceps. 45 minutes, 5 exercises."}</p>
-      <button class="btn-sm" style="margin-top:12px" data-act="sheet-workout">${icon("plus", 14)} Log a workout</button>`, "bleed")}
+      <button class="btn-sm" style="margin-top:14px" data-act="sheet-workout">${icon("plus", 14)} Log a workout</button>`, "bleed")}
 
-    <div class="grid2">
-      ${m.pillows.map((p) => `<div class="pillar">
-        <div class="between" style="color:${p.tint}">${icon(p.icon, 14)}<span class="tiny num">${pct(p.p)}%</span></div>
-        <div class="h2" style="font-size:13px;margin-top:8px">${p.title}</div>
-        <div class="val">${esc(p.value)}</div>
-        <div class="track"><i style="width:${Math.max(pct(p.p), 4)}%;background:${p.tint}"></i></div>
-      </div>`).join("")}
-    </div>
-
-    <div class="quick">
-      ${quickAction("Meal", "food", "var(--diet)", "sheet-meal")}
-      ${quickAction("Sleep", "moon", "var(--sleep)", "sheet-sleep")}
-      ${quickAction("Skin", "face", "var(--mind)", "sheet-appearance")}
-      ${quickAction("Focus", "timer", "var(--lime)", "sheet-habits")}
-    </div>
-
-    ${photo("water", 140, `<div class="between" style="align-items:flex-end">
-      <div>
-        <span class="tag" style="color:var(--water);background:rgba(79,209,224,.16)">Water</span>
-        <h2 style="font-size:26px;font-weight:800;margin:8px 0 2px" class="num">${(s.water * 0.25).toFixed(2)} L</h2>
-        <p>${s.water} of ${s.waterGoal} glasses · 250 ml each</p>
+    <div class="card stack">
+      <div class="between">
+        <p class="eyebrow" style="margin:0">Water</p>
+        <span class="tiny">${s.water} of ${s.waterGoal} glasses</span>
       </div>
-      <div style="display:flex;gap:8px">
+      <div class="row">
+        <div class="grow">
+          <div class="h2 num">${(s.water * 0.25).toFixed(2)} L</div>
+          <div class="tiny">250 ml each glass</div>
+        </div>
         <button class="icon-btn" data-act="water-minus" aria-label="Remove a glass of water">${icon("minus", 18)}</button>
         <button class="icon-btn water-add" data-act="water-add" aria-label="Add a glass of water">${icon("plus", 18)}</button>
       </div>
-    </div>`)}
+      <div class="track"><i style="width:${pct(s.water / s.waterGoal)}%;background:var(--water)"></i></div>
+    </div>
 
     <div class="card stack">
-      ${sectionHead("Habits", "All habits", "sheet-habits")}
+      ${sectionHead("Today's habits", "All", "sheet-habits")}
       ${s.habits.slice(0, 3).map(habitRow).join("")}
     </div>
 
     <div class="card stack">
-      ${sectionHead("This week", "Report", "tab:progress")}
-      ${bars(weekBars(m.total), ["M", "T", "W", "T", "F", "S", "S"], "var(--lime)")}
-      <div class="between"><span class="tiny">Average</span><b class="num" style="font-size:12px">${avg} / 100</b></div>
+      ${sectionHead("This week", "Progress", "tab:progress")}
+      ${bars(weekBars(m.total), ["M", "T", "W", "T", "F", "S", "S"], "var(--accent)", 6)}
     </div>
 
-    <div class="card row" style="align-items:flex-start;gap:10px">
-      <span style="color:var(--lime)">${icon("quote", 14)}</span>
-      <div><p class="tiny" style="font-weight:600">Today's note</p>
-      <p style="font-size:13px;margin:4px 0 0">Hit 180 g protein on three more days this week.</p></div>
+    <div class="card stack" style="gap:6px">
+      <p class="eyebrow" style="margin:0">Note</p>
+      <p class="muted" style="color:var(--ink)">Hit 180 g protein on three more days this week.</p>
     </div>
   </div>`;
 }
 
 function habitRow(h) {
   return `<div class="item">
-    <span class="icon-dot" style="background:${h.tint}22;color:${h.tint}">${icon(h.icon, 13)}</span>
-    <div class="grow"><div style="font-size:13px;font-weight:600">${esc(h.title)}</div>
+    <div class="grow"><div style="font-size:14px;font-weight:500">${esc(h.title)}</div>
       <div class="tiny">${h.streak} day streak · ${h.target}× a week</div></div>
     <button class="check ${h.done ? "on" : ""}" data-act="habit:${h.id}" aria-label="Toggle ${esc(h.title)}">
-      <i style="${h.done ? `background:${h.tint};border-color:${h.tint}` : ""}">${h.done ? `<span style="color:#070807">${icon("check", 12)}</span>` : ""}</i>
+      <i style="${h.done ? "background:var(--accent);border-color:var(--accent)" : ""}">${h.done ? `<span style="color:#fff">${icon("check", 12)}</span>` : ""}</i>
     </button>
   </div>`;
 }
@@ -340,29 +334,28 @@ function gymScreen() {
   const list = filter === "All" ? s.exercises : s.exercises.filter((e) => e.muscle === filter);
   return `<div class="screen stack">
     ${header("Gym", "Training")}
-    ${photo("kettlebell", 170, `
-      <span class="tag">Next up</span>
-      <h2 style="font-size:24px;font-weight:800;margin:8px 0 6px">Push day</h2>
-      <p>Chest, shoulders and triceps. 5 exercises, 45 minutes.</p>
-      <button class="btn-sm" style="margin-top:12px" data-act="sheet-workout">${icon("plus", 14)} Log session</button>`, "bleed")}
 
-    <div class="grid2">
-      <div class="metric"><div class="k">${icon("gym", 12)}Sessions</div><div class="v">${s.workouts.length}</div></div>
-      <div class="metric"><div class="k">${icon("timer", 12)}Time</div><div class="v">${fmtDur(totalMin)}</div></div>
-      <div class="metric"><div class="k">${icon("scale", 12)}Volume</div><div class="v">${(volume / 1000).toFixed(1)}k kg</div></div>
-      <div class="metric"><div class="k">${icon("flame", 12)}Calories</div><div class="v">${s.workouts.reduce((a, w) => a + w.calories, 0)}</div></div>
+    ${photo("kettlebell", 250, `
+      <span class="tag">Next up</span>
+      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">Push day</h2>
+      <p>Chest, shoulders and triceps. 5 exercises, 45 minutes.</p>
+      <button class="btn-sm" style="margin-top:14px" data-act="sheet-workout">${icon("plus", 14)} Log session</button>`, "bleed")}
+
+    <div class="card">
+      <div class="rows">
+        <div class="r"><span class="k">Sessions</span><span class="v">${s.workouts.length}</span></div>
+        <div class="r"><span class="k">Time</span><span class="v">${fmtDur(totalMin)}</span></div>
+        <div class="r"><span class="k">Volume</span><span class="v">${(volume / 1000).toFixed(1)}k kg</span></div>
+      </div>
     </div>
 
     <div class="card stack">
-      ${sectionHead("Recent workouts")}
-      ${s.workouts.slice(0, 5).map((w) => `<div class="item" style="align-items:flex-start">
-        <span class="icon-dot" style="background:rgba(198,242,78,.14);color:var(--lime)">${icon("gym", 14)}</span>
+      ${sectionHead("Recent sessions")}
+      ${s.workouts.slice(0, 4).map((w) => `<div class="item" style="align-items:flex-start">
         <div class="grow">
-          <div class="between"><b style="font-size:14px">${esc(w.title)}</b><span class="tiny">${relDate(w.date)}</span></div>
-          <div class="tiny" style="margin:2px 0 6px">${esc(w.focus)} · ${w.duration} min · ${w.calories} kcal</div>
-          ${w.exercises.map((e) => `<div class="between" style="font-size:11px;color:var(--text-2);padding:2px 0">
-            <span>${esc(e.name)}</span><span class="num">${e.sets}×${e.reps} · ${e.kg} kg</span></div>`).join("")}
-          <div class="tiny" style="margin-top:6px">Volume ${Math.round(w.exercises.reduce((a, e) => a + e.sets * e.reps * e.kg, 0)).toLocaleString()} kg</div>
+          <div class="between"><b style="font-size:14px;font-weight:600">${esc(w.title)}</b><span class="tiny">${relDate(w.date)}</span></div>
+          <div class="tiny" style="margin-top:2px">${esc(w.focus)} · ${w.duration} min</div>
+          <div class="tiny" style="margin-top:4px">${w.exercises.map((e) => `${esc(e.name)} ${e.sets}×${e.reps} · ${e.kg} kg`).join(" &nbsp;·&nbsp; ")}</div>
         </div>
       </div>`).join("")}
     </div>
@@ -370,9 +363,10 @@ function gymScreen() {
     <div class="card stack">
       ${sectionHead("Exercise library")}
       <div class="chips">${muscles.map((mu) => `<button class="chip ${mu === filter ? "on" : ""}" data-act="filter:${mu}">${mu}</button>`).join("")}</div>
-      ${list.map((e) => `<div class="item"><span class="icon-dot" style="background:rgba(255,255,255,.06);color:var(--text-2)">${icon("gym", 13)}</span>
-        <div class="grow"><div style="font-size:13px;font-weight:600">${esc(e.name)}</div><div class="tiny">${esc(e.muscle)}</div></div>
-        <button class="btn-ghost" style="min-height:34px;padding:0 12px;font-size:12px" data-act="sheet-workout">Log</button></div>`).join("")}
+      ${list.map((e) => `<div class="item">
+        <div class="grow"><div style="font-size:14px;font-weight:500">${esc(e.name)}</div><div class="tiny">${esc(e.muscle)}</div></div>
+        <button class="btn-ghost" style="min-height:34px;padding:0 14px;font-size:12px" data-act="sheet-workout">Log</button>
+      </div>`).join("")}
     </div>
 
     <button class="btn-primary" data-act="sheet-workout">${icon("plus", 16)} Log a workout</button>
@@ -384,35 +378,34 @@ function sleepScreen() {
   const avg = s.sleep.reduce((a, x) => a + x.hours, 0) / (s.sleep.length || 1);
   return `<div class="screen stack">
     ${header("Sleep", "Recovery")}
-    ${photo("sleep", 210, `
-      <div class="between" style="align-items:flex-end">
-        <div>
-          <span class="tag" style="color:var(--sleep);background:rgba(124,156,255,.18)">Last night</span>
-          <h2 style="font-size:34px;font-weight:800;margin:8px 0 2px" class="num">${fmtHours(last.hours)}</h2>
-          <p>${last.bedtime} → ${last.wake} · score ${last.score}</p>
-        </div>
-        ${ring(last.score / 100, 76, 8, "var(--sleep)", `<div style="font-size:20px;font-weight:800" class="num">${last.score}</div>`)}
-      </div>`, "bleed")}
 
-    <div class="grid2">
-      <div class="metric"><div class="k">${icon("bed", 12)}7-day average</div><div class="v" style="color:var(--sleep)">${fmtHours(avg)}</div></div>
-      <div class="metric"><div class="k">${icon("moon", 12)}Goal</div><div class="v">${s.sleepGoal} h</div></div>
-    </div>
+    ${photo("sleep", 310, `<div class="between" style="align-items:flex-end">
+      <div>
+        <span class="tag">Last night</span>
+        <h2 class="num" style="font-size:48px;font-weight:500;line-height:1;margin:12px 0 0">${fmtHours(last.hours)}</h2>
+        <p>${last.bedtime} → ${last.wake}</p>
+      </div>
+      <div style="text-align:right">
+        <div class="num" style="font-size:24px;font-weight:500;color:#fff">${last.score}</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.72)">sleep score</div>
+      </div>
+    </div>`, "bleed")}
 
     <div class="card stack">
       ${sectionHead("This week")}
       ${bars(s.sleep.map((x) => x.hours / 10), s.sleep.map((x) => WDAYS[new Date(x.date).getDay()][0]), "var(--sleep)")}
-      <div class="between"><span class="tiny">Deep sleep</span><b class="num" style="font-size:12px">${fmtHours(avg * 0.22)}</b></div>
-      <div class="between"><span class="tiny">REM</span><b class="num" style="font-size:12px">${fmtHours(avg * 0.21)}</b></div>
+      <div class="rows">
+        <div class="r"><span class="k">Average</span><span class="v">${fmtHours(avg)}</span></div>
+        <div class="r"><span class="k">Goal</span><span class="v">${s.sleepGoal} h</span></div>
+      </div>
     </div>
 
     <div class="card stack">
       ${sectionHead("Sleep log")}
       ${s.sleep.slice().reverse().map((x) => `<div class="item">
-        <span class="icon-dot" style="background:rgba(124,156,255,.14);color:var(--sleep)">${icon("moon", 13)}</span>
-        <div class="grow"><div style="font-size:13px;font-weight:600">${relDate(x.date)}</div>
+        <div class="grow"><div style="font-size:14px;font-weight:500">${relDate(x.date)}</div>
           <div class="tiny">${x.bedtime} → ${x.wake}</div></div>
-        <div style="text-align:right"><div class="num" style="font-size:14px;font-weight:700">${x.hours.toFixed(1)} h</div>
+        <div style="text-align:right"><div class="num" style="font-size:14px;font-weight:600">${x.hours.toFixed(1)} h</div>
           <div class="tiny">score ${x.score}</div></div>
       </div>`).join("")}
     </div>
@@ -424,44 +417,45 @@ function sleepScreen() {
 function foodScreen() {
   const m = metrics();
   const t = s.targets;
-  const macro = (label, value, goal, color) => `<div style="flex:1;text-align:center">
-    <div class="num" style="font-size:15px;font-weight:700;color:${color}">${Math.round(value)}<span style="font-size:10px;color:var(--text-3)">/${goal}g</span></div>
-    <div class="tiny" style="margin-top:2px">${label}</div>
-    <div class="track" style="margin-top:6px"><i style="width:${pct(value / goal)}%;background:${color}"></i></div>
+  const macroRow = (label, value, goal) => `<div class="r">
+    <span class="k" style="width:76px">${label}</span>
+    <span class="grow"><span class="track" style="display:block"><i style="width:${pct(value / goal)}%;background:var(--accent)"></i></span></span>
+    <span class="v">${Math.round(value)} / ${goal} g</span>
   </div>`;
   return `<div class="screen stack">
     ${header("Food", "Nutrition")}
-    ${photo("gymmeal", 178, `
-      <span class="tag" style="color:var(--diet);background:rgba(255,179,92,.18)">Today</span>
-      <h2 style="font-size:30px;font-weight:800;margin:8px 0 2px" class="num">${Math.max(t.calories - m.eaten, 0)} kcal</h2>
+
+    ${photo("gymmeal", 250, `
+      <span class="tag">Today</span>
+      <h2 class="num" style="font-size:40px;font-weight:500;line-height:1;margin:12px 0 0">${Math.max(t.calories - m.eaten, 0)} kcal left</h2>
       <p>${m.eaten} eaten of ${t.calories} · ${Math.round(m.protein)} g protein</p>`, "bleed")}
 
     <div class="card stack">
       ${sectionHead("Macros", "Targets", "sheet-profile")}
-      <div class="row" style="gap:14px">${macro("Protein", m.protein, t.protein, "var(--lime)")}${macro("Carbs", s.meals.reduce((a, x) => a + x.carbs, 0), t.carbs, "var(--diet)")}${macro("Fat", s.meals.reduce((a, x) => a + x.fat, 0), t.fat, "var(--mind)")}</div>
+      <div class="rows">
+        ${macroRow("Protein", m.protein, t.protein)}
+        ${macroRow("Carbs", s.meals.reduce((a, x) => a + x.carbs, 0), t.carbs)}
+        ${macroRow("Fat", s.meals.reduce((a, x) => a + x.fat, 0), t.fat)}
+      </div>
     </div>
 
     <div class="card stack">
       ${sectionHead("Meals")}
       ${s.meals.map((meal) => `<div class="item">
-        <span class="icon-dot" style="background:rgba(255,179,92,.14);color:var(--diet)">${icon("food", 13)}</span>
-        <div class="grow"><div style="font-size:13px;font-weight:600">${esc(meal.name)}</div>
+        <div class="grow"><div style="font-size:14px;font-weight:500">${esc(meal.name)}</div>
           <div class="tiny">${esc(meal.slot)} · ${meal.protein} g protein · ${meal.carbs} g carbs</div></div>
-        <b class="num" style="font-size:13px">${meal.calories}</b>
+        <b class="num" style="font-size:14px;font-weight:600">${meal.calories}</b>
       </div>`).join("")}
       ${s.meals.length === 0 ? `<p class="muted" style="padding:12px 0">No meals yet today.</p>` : ""}
     </div>
 
-    ${photo("meal", 175, `<div><span class="tag" style="color:var(--diet);background:rgba(255,179,92,.18)">Log food</span>
-      <h2 style="font-size:20px;font-weight:800;margin:8px 0 4px">Add a meal in 10 seconds</h2>
-      <p>Name, calories and protein. The daily score updates at once.</p></div>`)}
-
     <div class="card stack">
-      ${sectionHead("Water")}
-      <div class="row" style="gap:14px">
-        ${ring(s.water / s.waterGoal, 52, 6, "var(--water)", `<span style="color:var(--water)">${icon("water", 15)}</span>`)}
-        <div class="grow"><div style="font-size:13px;font-weight:600">${(s.water * 0.25).toFixed(2)} L</div>
-          <div class="tiny">${s.water} of ${s.waterGoal} glasses</div></div>
+      <div class="between">
+        <p class="eyebrow" style="margin:0">Water</p>
+        <span class="tiny">${s.water} of ${s.waterGoal} glasses</span>
+      </div>
+      <div class="row">
+        <div class="grow"><div class="h2 num">${(s.water * 0.25).toFixed(2)} L</div><div class="tiny">250 ml each glass</div></div>
         <button class="icon-btn" data-act="water-minus" aria-label="Remove a glass of water">${icon("minus", 17)}</button>
         <button class="icon-btn water-add" data-act="water-add" aria-label="Add a glass of water">${icon("plus", 17)}</button>
       </div>
@@ -492,72 +486,62 @@ function progressScreen() {
   return `<div class="screen stack">
     ${header("Progress", "Your trend")}
 
-    ${photo("pushup", 200, `<div><span class="tag">6 week view</span>
-      <h2 style="font-size:24px;font-weight:800;margin:8px 0 2px">Consistency beats intensity</h2>
-      <p>${Math.abs(delta)} kg ${delta <= 0 ? "down" : "up"} since you started tracking.</p></div>`, "bleed")}
+    ${photo("pushup", 280, `<span class="tag">6 week view</span>
+      <h2 style="font-size:26px;font-weight:600;margin:10px 0 0">Consistency beats intensity</h2>
+      <p>${Math.abs(delta)} kg ${delta <= 0 ? "down" : "up"} since you started tracking.</p>`, "bleed")}
 
-    <div class="card up stack">
-      <div class="between"><div><h2 class="h2">Daily score</h2><p class="tiny">${m.label}</p></div><span class="tag">Live</span></div>
-      <div class="row" style="gap:18px;align-items:center">
-        ${ring(m.total / 100, 118, 12, "var(--lime)", `<div class="big num">${m.total}</div><div class="cap">out of 100</div>`)}
-        <div class="legend">${m.pillows.map(legendRow).join("")}</div>
+    <div class="card stack">
+      <div class="between">
+        <p class="eyebrow" style="margin:0">Daily score</p>
+        <span class="tiny">${avgScore} average</span>
       </div>
+      ${sparkline(weekBars(m.total).map((v) => v * 100))}
+      <div class="between"><span class="tiny">7 days ago</span><span class="tiny">Today</span></div>
     </div>
 
     <div class="card stack">
       ${sectionHead("This week")}
-      ${bars(weekBars(m.total), ["M", "T", "W", "T", "F", "S", "S"], "var(--lime)")}
-      <div class="between"><span class="tiny">Average</span><b class="num" style="font-size:12px">${avgScore} / 100</b></div>
-    </div>
-
-    <div class="card stack">
-      ${sectionHead("Body weight")}
-      ${sparkline(weights)}
-      <div class="between"><span class="tiny">${shortDate(s.measurements[0].date)}</span>
-        <b class="num" style="font-size:18px">${weights[weights.length - 1].toFixed(1)} kg</b>
-        <span class="tiny">${shortDate(s.measurements[s.measurements.length - 1].date)}</span></div>
-      ${s.measurements.slice().reverse().map((x) => `<div class="item">
-        <span class="icon-dot" style="background:rgba(255,255,255,.06);color:var(--text-2)">${icon("scale", 13)}</span>
-        <div class="grow"><div style="font-size:13px;font-weight:600">${shortDate(x.date)}</div>
-          <div class="tiny">${x.fat.toFixed(1)}% fat · waist ${x.waist.toFixed(1)} cm</div></div>
-        <b class="num" style="font-size:13px">${x.kg.toFixed(1)} kg</b>
-      </div>`).join("")}
-    </div>
-
-    <div class="card stack">
-      ${sectionHead("Weekly report")}
-      <div class="grid2">
-        <div class="metric"><div class="k">Workouts</div><div class="v">4</div></div>
-        <div class="metric"><div class="k">Avg sleep</div><div class="v">7.2 h</div></div>
-        <div class="metric"><div class="k">Avg calories</div><div class="v">2180</div></div>
-        <div class="metric"><div class="k">Avg score</div><div class="v" style="color:var(--lime)">${avgScore}</div></div>
+      <div class="rows">
+        <div class="r"><span class="k">Workouts</span><span class="v">${s.workouts.length}</span></div>
+        <div class="r"><span class="k">Sleep</span><span class="v">${(s.sleep.reduce((a, x) => a + x.hours, 0) / (s.sleep.length || 1)).toFixed(1)} h average</span></div>
+        <div class="r"><span class="k">Food</span><span class="v">${m.eaten} kcal today</span></div>
+        <div class="r"><span class="k">Focus</span><span class="v">${m.focusMin} min today</span></div>
       </div>
-      <p style="font-size:13px;margin:0">Sleep and training are up. Food is the weak link.</p>
-      <p class="tiny" style="color:var(--lime)">Focus: hit 180 g protein on three more days.</p>
+      <p class="muted">Sleep and training are up. Food is the weak link.</p>
     </div>
 
-    ${photo("cycle", 180, `<div><span class="tag" style="color:var(--mind);background:rgba(192,132,252,.18)">Skin & posture</span>
-      <h2 style="font-size:19px;font-weight:800;margin:8px 0 4px">Daily care for your face and body</h2>
-      <p>${s.skin.filter((x) => x.done).length} of ${s.skin.length} skin steps done today.</p></div>`)}
+    <details class="card stack">
+      <summary style="font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center">
+        Body measurements ${icon("chev", 14)}
+      </summary>
+      <div class="rows" style="margin-top:8px">
+        <div class="r"><span class="k">Weight</span><span class="v">${weights[weights.length - 1].toFixed(1)} kg</span></div>
+        <div class="r"><span class="k">Waist</span><span class="v">${s.measurements[s.measurements.length - 1].waist.toFixed(1)} cm</span></div>
+      </div>
+      <p class="tiny">Measured ${relDate(s.measurements[s.measurements.length - 1].date)}. Add a note instead of a number when you can.</p>
+    </details>
 
-    <button class="btn-primary" data-act="sheet-appearance">${icon("face", 16)} Open skin & posture</button>
+    <button class="btn-primary" data-act="sheet-appearance">${icon("face", 16)} Skin & posture</button>
   </div>`;
 }
 
 // ---------- sheets ----------
 function sheetBody(kind) {
   if (kind === "profile") {
-    const toggle = (key, label, sub, val) => `<div class="item"><div class="grow"><div style="font-size:13px;font-weight:600">${label}</div>
+    const toggle = (key, label, sub, val) => `<div class="item"><div class="grow"><div style="font-size:14px;font-weight:500">${label}</div>
       <div class="tiny">${sub}</div></div>
       <button data-act="toggle-setting:${key}" aria-label="${label}" style="flex:none">
-        <span style="width:44px;height:26px;border-radius:999px;position:relative;display:block;background:${val ? "var(--lime)" : "rgba(255,255,255,.14)"}">
-        <span style="position:absolute;top:3px;${val ? "right:3px" : "left:3px"};width:20px;height:20px;border-radius:50%;background:${val ? "#070807" : "#fff"}"></span></span>
+        <span style="width:44px;height:26px;border-radius:999px;position:relative;display:block;background:${val ? "var(--accent)" : "var(--surface-3)"}">
+        <span style="position:absolute;top:3px;${val ? "right:3px" : "left:3px"};width:20px;height:20px;border-radius:50%;background:#fff"></span></span>
       </button></div>`;
     return `<div class="stack" style="gap:16px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Profile</h2>
-      <p class="muted">Alex · ${s.weight} kg · goal ${s.sleepGoal} h sleep</p>
+      <div>
+        <p class="eyebrow">Profile</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Alex</h2>
+        <p class="muted" style="margin-top:4px">Goal ${s.sleepGoal} h sleep · ${s.goals.length} focus areas</p>
+      </div>
       <div class="card stack">
-        <h3 class="h2" style="font-size:14px">Your goals</h3>
+        <p class="eyebrow" style="margin:0">Your goals</p>
         <div class="row" style="flex-wrap:wrap;gap:6px">${["body", "face", "sleep", "diet", "mind"].map((g) =>
           `<span class="chip ${s.goals.includes(g) ? "on" : ""}">${g}</span>`).join("")}</div>
       </div>
@@ -567,11 +551,12 @@ function sheetBody(kind) {
         ${toggle("private", "Private photos", "Keep progress photos on this device", true)}
       </div>
       <div class="card stack">
-        <h3 class="h2" style="font-size:14px">Macro targets</h3>
-        <div class="grid2">
-          <div class="metric"><div class="k">Calories</div><div class="v">${s.targets.calories}</div></div>
-          <div class="metric"><div class="k">Protein</div><div class="v">${s.targets.protein} g</div></div>
+        <p class="eyebrow" style="margin:0">Macro targets</p>
+        <div class="rows">
+          <div class="r"><span class="k">Calories</span><span class="v">${s.targets.calories} kcal</span></div>
+          <div class="r"><span class="k">Protein</span><span class="v">${s.targets.protein} g</span></div>
         </div>
+        <button class="btn-ghost" data-act="close-sheet">Done</button>
       </div>
       <button class="btn-ghost" data-act="reset">Reset onboarding</button>
       <p class="tiny" style="text-align:center">PeakLife web 1.0 · data stays in this browser</p>
@@ -580,23 +565,28 @@ function sheetBody(kind) {
 
   if (kind === "appearance") {
     return `<div class="stack" style="gap:16px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Skin & posture</h2>
-      ${photo("cycle", 120, `<p style="font-size:12px">Small daily steps. The score follows them.</p>`)}
-      <div class="card">
-        <h3 class="h2" style="font-size:14px;margin-bottom:6px">Skin routine</h3>
-        ${s.skin.map((x) => `<div class="item"><div class="grow"><div style="font-size:13px;font-weight:600">${x.title}</div>
-          <div class="tiny">${x.time}</div></div>
-          <button class="check ${x.done ? "on" : ""}" data-act="skin:${x.id}"><i style="${x.done ? "background:var(--mind);border-color:var(--mind)" : ""}">${x.done ? `<span style="color:#070807">${icon("check", 12)}</span>` : ""}</i></button></div>`).join("")}
+      <div>
+        <p class="eyebrow">Care</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Skin & posture</h2>
+        <p class="muted" style="margin-top:4px">Small daily steps. The score follows them.</p>
       </div>
       <div class="card">
-        <h3 class="h2" style="font-size:14px;margin-bottom:6px">Posture</h3>
-        ${s.posture.map((x) => `<div class="item"><div class="grow"><div style="font-size:13px;font-weight:600">${x.title}</div>
+        <p class="eyebrow" style="margin:0 0 4px">Skin routine</p>
+        ${s.skin.map((x) => `<div class="item"><div class="grow"><div style="font-size:14px;font-weight:500">${x.title}</div>
+          <div class="tiny">${x.time}</div></div>
+          <button class="check ${x.done ? "on" : ""}" data-act="skin:${x.id}" aria-label="${x.title}"><i style="${x.done ? "background:var(--accent);border-color:var(--accent)" : ""}">${x.done ? `<span style="color:#fff">${icon("check", 12)}</span>` : ""}</i></button></div>`).join("")}
+      </div>
+      <div class="card">
+        <p class="eyebrow" style="margin:0 0 4px">Posture</p>
+        ${s.posture.map((x) => `<div class="item"><div class="grow"><div style="font-size:14px;font-weight:500">${x.title}</div>
           <div class="tiny">${x.minutes} min</div></div>
-          <button class="check ${x.done ? "on" : ""}" data-act="posture:${x.id}"><i style="${x.done ? "background:var(--lime);border-color:var(--lime)" : ""}">${x.done ? `<span style="color:#070807">${icon("check", 12)}</span>` : ""}</i></button></div>`).join("")}
+          <button class="check ${x.done ? "on" : ""}" data-act="posture:${x.id}" aria-label="${x.title}"><i style="${x.done ? "background:var(--accent);border-color:var(--accent)" : ""}">${x.done ? `<span style="color:#fff">${icon("check", 12)}</span>` : ""}</i></button></div>`).join("")}
       </div>
       <div class="card stack">
-        <h3 class="h2" style="font-size:14px">Focus sessions</h3>
-        ${s.focus.slice(-3).reverse().map((f) => `<div class="between"><span style="font-size:13px">${f.label}</span><span class="tiny">${f.minutes} min · ${relDate(f.date)}</span></div>`).join("")}
+        <p class="eyebrow" style="margin:0">Focus sessions</p>
+        <div class="rows">
+          ${s.focus.slice(-3).reverse().map((f) => `<div class="r"><span class="k">${f.label}</span><span class="v">${f.minutes} min · ${relDate(f.date)}</span></div>`).join("")}
+        </div>
         <button class="btn-ghost" data-act="focus">${icon("timer", 14)} Start a 25 min focus</button>
       </div>
     </div>`;
@@ -604,12 +594,15 @@ function sheetBody(kind) {
 
   if (kind === "habits") {
     return `<div class="stack" style="gap:16px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Habits</h2>
-      <p class="muted">${s.habits.filter((h) => h.done).length} of ${s.habits.length} done today.</p>
+      <div>
+        <p class="eyebrow">Daily</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Habits</h2>
+        <p class="muted" style="margin-top:4px">${s.habits.filter((h) => h.done).length} of ${s.habits.length} done today.</p>
+      </div>
       <div class="card">${s.habits.map(habitRow).join("")}</div>
       <div class="card stack">
-        <h3 class="h2" style="font-size:14px">Mind and focus</h3>
-        <p class="tiny">${metrics().focusMin} min of focus today.</p>
+        <p class="eyebrow" style="margin:0">Focus</p>
+        <p class="muted">${metrics().focusMin} min of focus today.</p>
         <button class="btn-ghost" data-act="focus">${icon("timer", 14)} Add 25 min focus</button>
       </div>
     </div>`;
@@ -617,8 +610,11 @@ function sheetBody(kind) {
 
   if (kind === "workout") {
     return `<div class="stack" style="gap:14px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Log a workout</h2>
-      ${photo("hero-gym", 100, `<p style="font-size:12px">Every session feeds the body score.</p>`)}
+      <div>
+        <p class="eyebrow">Training</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Log a workout</h2>
+        <p class="muted" style="margin-top:4px">Every session feeds the body score.</p>
+      </div>
       <div class="form">
         <div class="field"><label>Session name</label><input class="input" id="w-title" placeholder="Push day" /></div>
         <div class="field"><label>Focus</label><input class="input" id="w-focus" placeholder="Chest · Shoulders" /></div>
@@ -641,8 +637,11 @@ function sheetBody(kind) {
 
   if (kind === "meal") {
     return `<div class="stack" style="gap:14px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Log a meal</h2>
-      ${photo("meal", 130, `<p style="font-size:12px">Food score counts calories, not perfection.</p>`)}
+      <div>
+        <p class="eyebrow">Nutrition</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Log a meal</h2>
+        <p class="muted" style="margin-top:4px">Food score counts calories, not perfection.</p>
+      </div>
       <div class="form">
         <div class="field"><label>What did you eat?</label><input class="input" id="m-name" placeholder="Chicken, rice and salad" /></div>
         <div class="field"><label>Meal</label><div class="seg" id="m-slot">
@@ -662,11 +661,14 @@ function sheetBody(kind) {
   if (kind === "sleep") {
     const last = s.sleep[s.sleep.length - 1] || { hours: 7.5, bedtime: "23:00", wake: "06:45" };
     return `<div class="stack" style="gap:14px">
-      <h2 style="font-size:24px;font-weight:800;margin:0">Log sleep</h2>
+      <div>
+        <p class="eyebrow">Recovery</p>
+        <h2 style="font-size:24px;font-weight:600;margin:0">Log sleep</h2>
+      </div>
       <div class="form">
         <div class="card stack">
-          <div class="between"><span style="font-size:14px;font-weight:600">Hours slept</span>
-            <b class="num" id="sleep-val" style="font-size:20px;color:var(--sleep)">${last.hours.toFixed(1)} h</b></div>
+          <div class="between"><span style="font-size:14px;font-weight:500">Hours slept</span>
+            <b class="num" id="sleep-val" style="font-size:20px;font-weight:500">${last.hours.toFixed(1)} h</b></div>
           <input type="range" id="s-hours" min="3" max="12" step="0.5" value="${last.hours}"
             oninput="document.getElementById('sleep-val').textContent=(+this.value).toFixed(1)+' h'" />
         </div>
@@ -779,47 +781,52 @@ function onboarding() {
   const dots = [0, 1, 2].map((i) => `<i class="${i === obStep ? "on" : ""}"></i>`).join("");
   let body = "";
   if (obStep === 0) {
-    body = `${photo("runner", 380, `<span class="tag">All in one</span>
-      <h2 style="font-size:38px;font-weight:800;margin:8px 0 6px">PeakLife</h2>
-      <p style="font-size:14px">One score for body, sleep, food and mind.</p>`, "bleed")}
-      <div class="stack" style="gap:12px;margin-top:4px">
+    body = `${photo("runner", 400, `<span class="tag">PeakLife</span>
+      <h2 style="font-size:34px;font-weight:600;margin:12px 0 0">One score for body, sleep, food and mind.</h2>`, "bleed")}
+      <div class="card stack" style="gap:14px">
         ${[["gym", "Train and track every lift"], ["moon", "Sleep, recover and hold a streak"], ["food", "Food, macros and water in one place"], ["face", "Skin, posture and private progress photos"]]
-          .map(([ic, t]) => `<div class="bullet"><span class="icon-dot" style="background:rgba(198,242,78,.12);color:var(--lime)">${icon(ic, 14)}</span>
-            <span class="muted" style="font-size:13px">${t}</span></div>`).join("")}
+          .map(([ic, t]) => `<div class="bullet"><span class="icon-dot">${icon(ic, 14)}</span>
+            <span class="muted" style="color:var(--ink)">${t}</span></div>`).join("")}
       </div>`;
   } else if (obStep === 1) {
-    body = `<h2 style="font-size:28px;font-weight:800;margin:0">What do you want to improve?</h2>
-      <p class="muted">Pick at least one. Your daily score follows these.</p>
+    body = `<div>
+        <p class="eyebrow">Step 2 of 3</p>
+        <h2 style="font-size:28px;font-weight:600;margin:0;letter-spacing:-0.03em">What do you want to improve?</h2>
+        <p class="muted" style="margin-top:8px">Pick at least one. Your daily score follows these.</p>
+      </div>
       <div class="grid2">${OB_GOALS.map((g) => {
         const on = s.goals.includes(g.id);
         return `<button class="goal ${on ? "on" : ""}" data-act="obgoal:${g.id}">
-          <div class="between"><span style="color:${g.tint}">${icon(g.id === "face" ? "face" : g.id === "sleep" ? "moon" : g.id === "diet" ? "food" : g.id === "mind" ? "timer" : "gym", 18)}</span>
-          <span style="color:${on ? "var(--lime)" : "var(--text-3)"}">${icon(on ? "check" : "plus", 14)}</span></div>
-          <div style="font-size:15px;font-weight:700;margin-top:10px">${g.label}</div></button>`;
+          <div class="between"><span style="color:var(--ink-2)">${icon(g.id === "face" ? "face" : g.id === "sleep" ? "moon" : g.id === "diet" ? "food" : g.id === "mind" ? "timer" : "gym", 18)}</span>
+          <span style="color:${on ? "var(--accent)" : "var(--ink-3)"}">${icon(on ? "check" : "plus", 14)}</span></div>
+          <div style="font-size:15px;font-weight:500;margin-top:10px">${g.label}</div></button>`;
       }).join("")}</div>`;
   } else {
-    body = `<h2 style="font-size:28px;font-weight:800;margin:0">Set your starting targets</h2>
-      <p class="muted">You can change these later in Profile.</p>
+    body = `<div>
+        <p class="eyebrow">Step 3 of 3</p>
+        <h2 style="font-size:28px;font-weight:600;margin:0;letter-spacing:-0.03em">Set your starting targets</h2>
+        <p class="muted" style="margin-top:8px">You can change these later in Profile.</p>
+      </div>
       <div class="card stack">
-        <div class="between"><span style="font-size:14px;font-weight:600">Sleep goal</span>
-          <b class="num" id="ob-sleep-val" style="font-size:16px;color:var(--sleep)">${s.sleepGoal.toFixed(1)} h</b></div>
+        <div class="between"><span style="font-size:14px;font-weight:500">Sleep goal</span>
+          <b class="num" id="ob-sleep-val" style="font-size:16px;font-weight:500">${s.sleepGoal.toFixed(1)} h</b></div>
         <input type="range" id="ob-sleep" min="6" max="10" step="0.5" value="${s.sleepGoal}"
           oninput="document.getElementById('ob-sleep-val').textContent=(+this.value).toFixed(1)+' h'" />
       </div>
       <div class="card stack">
-        <div class="between"><span style="font-size:14px;font-weight:600">Current weight</span>
-          <b class="num" id="ob-weight-val" style="font-size:16px;color:var(--lime)">${s.weight.toFixed(1)} kg</b></div>
+        <div class="between"><span style="font-size:14px;font-weight:500">Current weight</span>
+          <b class="num" id="ob-weight-val" style="font-size:16px;font-weight:500">${s.weight.toFixed(1)} kg</b></div>
         <input type="range" id="ob-weight" min="45" max="140" step="0.5" value="${s.weight}"
           oninput="document.getElementById('ob-weight-val').textContent=(+this.value).toFixed(1)+' kg'" />
       </div>
-      <div class="row" style="gap:8px;color:var(--text-3)">${icon("lock", 12)}
+      <div class="row" style="gap:8px;color:var(--ink-3)">${icon("lock", 12)}
         <span class="tiny">Your logs stay on this device.</span></div>`;
   }
   return `<div class="ob"><div class="dots">${dots}</div>
     <div class="body">${body}</div>
     <div class="foot">
       <button class="btn-primary" data-act="obnext" ${obStep === 1 && s.goals.length === 0 ? "disabled" : ""}>
-        ${obStep === 2 ? `${icon("sparkles", 16)} Start PeakLife` : "Continue"}</button>
+        ${obStep === 2 ? "Start PeakLife" : "Continue"}</button>
       ${obStep > 0 ? `<button class="tiny" style="min-height:44px;font-size:13px" data-act="obback">Back</button>` : ""}
     </div>
   </div>`;
