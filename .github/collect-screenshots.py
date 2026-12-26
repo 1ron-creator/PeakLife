@@ -8,8 +8,12 @@ manifest.json that maps each exported file to its attachment name.
 
 import json
 import os
+import re
 import shutil
 import sys
+
+# xcresulttool names each exported file like "02-home_0_<UUID>.png".
+EXPORTED_SUFFIX = re.compile(r"_\d+_[0-9A-Fa-f-]{36}(\.png)$")
 
 
 def main() -> int:
@@ -33,6 +37,7 @@ def main() -> int:
                 if not exported:
                     continue
                 name = item.get("suggestedHumanReadableName") or exported
+                name = EXPORTED_SUFFIX.sub(r"\1", name)
                 if not name.lower().endswith(".png"):
                     name += ".png"
                 shutil.copyfile(os.path.join(src, exported), os.path.join(out, name))
