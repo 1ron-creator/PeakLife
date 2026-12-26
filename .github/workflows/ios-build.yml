@@ -1,8 +1,8 @@
 name: iOS build
 
-# Real compiler check for the SwiftUI app. Runs on a macOS runner,
-# builds for the iOS Simulator, so it does not need an Apple account,
-# a signing certificate or a Mac of your own.
+# Real compiler check for the SwiftUI app, plus screenshots of every
+# screen from an iPhone simulator. Runs on a macOS runner, so it needs
+# no Apple account, no signing certificate and no Mac of your own.
 
 on:
   push:
@@ -24,11 +24,11 @@ concurrency:
 
 jobs:
   build:
-    name: Compile PeakLife (iOS Simulator)
+    name: Compile and capture PeakLife
     # Intel Mac runner. The Apple Silicon macOS labels often stay queued
     # for a long time (December 2026) and then cancel without a runner.
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout
@@ -55,66 +55,74 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             build 2>&1 | tee "$LOG"
 
-      - name: Start simulator and take screenshots
+      - name: Run UI test and capture every screen
         env:
-          BUNDLE_ID: com.freebuff.peaklife
+          TEST_LOG: ${{ runner.temp }}/test.log
+          RESULT: ${{ runner.temp }}/Results.xcresult
         run: |
-          set -euo pipefail
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/PeakLife.app"
-          test -d "$APP" || { echo "No app bundle at $APP"; exit 1; }
-
+          set -o pipefail
           DEVICE=$(xcrun simctl list devices available \
             | grep -E "^[[:space:]]+iPhone " \
             | grep -m1 -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")
           test -n "$DEVICE" || { echo "No iPhone simulator found"; exit 1; }
           echo "Using simulator $DEVICE"
 
-          xcrun simctl boot "$DEVICE" || true
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl install "$DEVICE" "$APP"
+          xcodebuild test \
+            -project ios/PeakLife.xcodeproj \
+            -scheme PeakLife \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$DEVICE" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -resultBundlePath "$RESULT" \
+            -only-testing:PeakLifeUITests \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            2>&1 | tee "$TEST_LOG"
+
+      - name: Collect screenshots
+        if: always()
+        env:
+          RESULT: ${{ runner.temp }}/Results.xcresult
+        run: |
+          set -euo pipefail
           mkdir -p screenshots
-
-          # A fresh install opens on onboarding.
-          xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
-          sleep 8
-          xcrun simctl io "$DEVICE" screenshot screenshots/01-onboarding.png
-
-          # Open the home screen: the launch argument goes into
-          # NSArgumentDomain, so UserDefaults reads it before the saved value.
-          xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
-          sleep 2
-          xcrun simctl launch "$DEVICE" "$BUNDLE_ID" -peaklife.onboarded YES
-          sleep 8
-          xcrun simctl io "$DEVICE" screenshot screenshots/02-home.png
-
+          if [ -d "$RESULT" ]; then
+            xcrun xcresulttool export attachments \
+              --path "$RESULT" \
+              --output-path "$RUNNER_TEMP/attachments" || true
+          fi
+          python3 .github/collect-screenshots.py "$RUNNER_TEMP/attachments" screenshots || true
           ls -l screenshots
 
       - name: Write error summary
         if: always()
         env:
           LOG: ${{ runner.temp }}/build.log
+          TEST_LOG: ${{ runner.temp }}/test.log
         run: |
           {
             echo "### iOS build"
-            if grep -q "BUILD SUCCEEDED" "$LOG"; then
-              echo "Build succeeded."
-            else
-              echo "Build failed. Errors:"
-              echo '```'
-              grep -E "(error:|fatal error:)" "$LOG" \
-                | sed -E 's|^.*/ios/|ios/|' \
-                | sort -u \
-                | head -40
-              echo '```'
+            if grep -q "TEST SUCCEEDED" "$TEST_LOG" 2>/dev/null; then
+              echo "Build and UI test passed."
             fi
+            echo '```'
+            grep -hE "(error:|fatal error:|Test Case .* failed)" "$LOG" "$TEST_LOG" 2>/dev/null \
+              | sed -E 's|^.*/ios/|ios/|' \
+              | sort -u \
+              | head -40 || true
+            echo '```'
+            echo "Screenshots: the peaklife-screenshots artifact on this run."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save build log
+      - name: Save logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ios-build-log
-          path: ${{ runner.temp }}/build.log
+          path: |
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/test.log
           if-no-files-found: warn
           retention-days: 7
 
