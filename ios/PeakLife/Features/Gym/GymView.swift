@@ -11,7 +11,7 @@ struct GymView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                    ScreenTitle(title: "Gym", subtitle: "\(store.workouts.count) sessions · \(Int(store.totalVolume)) kg total volume")
+                    ScreenTitle(title: "Gym", subtitle: "\(sessionsText(store.workouts.count)) · \(Int(store.totalVolume)) kg total volume")
 
                     PhotoHero(imageName: "PhotoKettlebell", height: 250) {
                         VStack(alignment: .leading, spacing: Layout.sp2) {
@@ -20,7 +20,7 @@ struct GymView: View {
                                 .font(.display(26, .semibold))
                                 .tracking(-0.78)
                                 .foregroundStyle(Color.white)
-                            Text("\(store.workoutsThisWeek) sessions · \(Int(store.totalVolume)) kg lifted")
+                            Text("\(sessionsText(store.workoutsThisWeek)) this week · \(Int(store.totalVolume)) kg total")
                                 .font(.display(12, .regular))
                                 .foregroundStyle(Color.white.opacity(0.78))
                         }
@@ -116,6 +116,10 @@ struct GymView: View {
                 .presentationCornerRadius(Layout.radiusXL)
                 .presentationBackground(AppColor.sheet)
         }
+    }
+
+    private func sessionsText(_ count: Int) -> String {
+        "\(count) session\(count == 1 ? "" : "s")"
     }
 
     private func workoutRow(_ workout: WorkoutLog) -> some View {

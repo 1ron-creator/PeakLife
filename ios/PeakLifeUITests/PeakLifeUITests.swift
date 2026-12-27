@@ -46,6 +46,14 @@ final class PeakLifeUITests: XCTestCase {
             waitForLayout()
             capture(name)
         }
+
+        // Open the profile sheet so the settings and name show in a shot too.
+        app.tabBars.buttons["Home"].tap()
+        let avatar = app.buttons["Open profile"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: 10), "The profile button did not appear")
+        avatar.tap()
+        waitForLayout()
+        capture("07-profile")
     }
 
     /// Logs a meal, then relaunches the app and checks the meal is still there.

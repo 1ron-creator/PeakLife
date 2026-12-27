@@ -111,9 +111,15 @@ struct HomeView: View {
                         .fill(AppColor.canvasLift)
                         .frame(width: 38, height: 38)
                         .overlay(Circle().strokeBorder(AppColor.stroke, lineWidth: 1))
-                    Text(avatarInitial)
-                        .font(.display(14, .semibold))
-                        .foregroundStyle(AppColor.textPrimary)
+                    if hasName {
+                        Text(avatarInitial)
+                            .font(.display(14, .semibold))
+                            .foregroundStyle(AppColor.textPrimary)
+                    } else {
+                        Image(systemName: "person.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(AppColor.textSecondary)
+                    }
                 }
                 .frame(width: Layout.minTap, height: Layout.minTap)
                 .contentShape(Rectangle())
@@ -123,9 +129,12 @@ struct HomeView: View {
         }
     }
 
+    private var hasName: Bool {
+        !store.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private var avatarInitial: String {
-        let trimmed = store.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "You" : String(trimmed.prefix(1)).uppercased()
+        String(store.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1)).uppercased()
     }
 
     private var greeting: String {

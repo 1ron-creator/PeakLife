@@ -144,7 +144,7 @@ struct MetricTile: View {
     var tint: Color = AppColor.textPrimary
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 if let icon = icon {
                     Image(systemName: icon)
@@ -156,7 +156,6 @@ struct MetricTile: View {
                     .foregroundStyle(AppColor.textSecondary)
                     .lineLimit(1)
             }
-            Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
                     .font(.number(21, .medium))
@@ -170,7 +169,7 @@ struct MetricTile: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
         .padding(Layout.nestedPadding)
         .glass(.quiet, radius: Layout.radiusMD)
     }

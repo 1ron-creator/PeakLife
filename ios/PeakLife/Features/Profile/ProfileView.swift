@@ -20,9 +20,15 @@ struct ProfileView: View {
                     .fill(LinearGradient(colors: [AppColor.accent.opacity(0.9), AppColor.accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 58, height: 58)
                     .overlay(Circle().strokeBorder(AppColor.strokeStrong, lineWidth: 1))
-                Text(avatarInitial)
-                    .font(.display(24, .semibold))
-                    .foregroundStyle(AppColor.inkOnAccent)
+                if hasName {
+                    Text(avatarInitial)
+                        .font(.display(24, .semibold))
+                        .foregroundStyle(AppColor.inkOnAccent)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(AppColor.inkOnAccent)
+                }
             }
 
             VStack(alignment: .leading, spacing: 3) {
@@ -42,9 +48,12 @@ struct ProfileView: View {
         .card(elevated: true)
     }
 
+    private var hasName: Bool {
+        !store.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private var avatarInitial: String {
-        let trimmed = store.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "You" : String(trimmed.prefix(1)).uppercased()
+        String(store.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1)).uppercased()
     }
 
     private var goalsCard: some View {
