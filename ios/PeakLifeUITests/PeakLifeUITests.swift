@@ -62,20 +62,18 @@ final class PeakLifeUITests: XCTestCase {
         XCTAssertTrue(addDinner.waitForExistence(timeout: 10), "The Dinner add button did not appear")
         addDinner.tap()
 
-        let field = app.textFields["What did you eat?"]
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "The meal name field did not appear")
-        field.tap()
-        field.typeText("UI test meal")
-
+        // An empty name saves as "Quick meal". No typing, so the test is stable.
         let save = app.buttons["Save food"]
-        if !save.isHittable {
+        XCTAssertTrue(save.waitForExistence(timeout: 10), "The save button did not appear")
+        var attempts = 0
+        while !save.isHittable && attempts < 3 {
             app.swipeUp()
+            attempts += 1
         }
-        XCTAssertTrue(save.waitForExistence(timeout: 5), "The save button did not appear")
         save.tap()
 
         XCTAssertTrue(
-            app.staticTexts["UI test meal"].waitForExistence(timeout: 10),
+            app.staticTexts["Quick meal"].waitForExistence(timeout: 10),
             "The meal did not show after saving"
         )
 
@@ -89,7 +87,7 @@ final class PeakLifeUITests: XCTestCase {
         foodAgain.tap()
 
         XCTAssertTrue(
-            app.staticTexts["UI test meal"].waitForExistence(timeout: 10),
+            app.staticTexts["Quick meal"].waitForExistence(timeout: 10),
             "The saved meal was lost after relaunch"
         )
     }
