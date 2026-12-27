@@ -166,13 +166,24 @@ struct HomeView: View {
                     MetricTile(
                         icon: pillar.symbol,
                         title: pillar.title,
-                        value: pillar.valueText,
+                        value: compact(pillar).value,
+                        unit: compact(pillar).unit,
                         tint: AppColor.textPrimary
                     )
                 }
             }
         }
         .card()
+    }
+
+    /// Short numeral for a stat tile, e.g. "52 min" instead of "52 / 45 min".
+    private func compact(_ pillar: PillarSummary) -> (value: String, unit: String?) {
+        let head = pillar.valueText.components(separatedBy: " / ").first ?? pillar.valueText
+        switch pillar.title {
+        case "Sleep": return (head, "h")
+        case "Food": return (head, "kcal")
+        default: return (head, "min")
+        }
     }
 
     private var lastNightSummary: String {
