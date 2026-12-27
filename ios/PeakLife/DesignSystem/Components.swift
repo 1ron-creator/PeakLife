@@ -276,25 +276,28 @@ struct PhotoHero<Content: View>: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            Image(imageName)
-                .resizable()
-                .scaledToFill()
-                .frame(maxWidth: .infinity)
-                .frame(height: height)
-                .clipped()
+        // The photo is measured against the real width, so a wide image can
+        // never push the card past the screen.
+        GeometryReader { geo in
+            ZStack(alignment: .bottomLeading) {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: height)
+                    .clipped()
 
-            Glass.photoScrim
+                Glass.photoScrim
 
-            content()
-                .padding(Layout.cardPadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                content()
+                    .padding(Layout.cardPadding)
+                    .frame(width: geo.size.width, alignment: .leading)
+            }
+            .frame(width: geo.size.width, height: height)
+            .clipShape(shape)
+            .shadow(color: bleed ? .clear : AppColor.shadow, radius: 18, x: 0, y: 10)
+            .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
         }
         .frame(height: height)
-        .frame(maxWidth: .infinity)
-        .clipShape(shape)
-        .shadow(color: bleed ? .clear : AppColor.shadow, radius: 18, x: 0, y: 10)
-        .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
     }
 }
 
