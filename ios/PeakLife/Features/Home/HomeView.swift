@@ -162,26 +162,29 @@ struct HomeView: View {
             }
 
             VStack(spacing: 8) {
-                ForEach([[0, 1], [2, 3]], id: \.self) { pair in
-                    HStack(spacing: 8) {
-                        ForEach(pair, id: \.self) { index in
-                            if store.pillars.indices.contains(index) {
-                                let pillar = store.pillars[index]
-                                MetricTile(
-                                    icon: pillar.symbol,
-                                    title: pillar.title,
-                                    value: compact(pillar).value,
-                                    unit: compact(pillar).unit,
-                                    tint: AppColor.textPrimary
-                                )
-                                .frame(maxWidth: .infinity)
-                            }
-                        }
+                HStack(spacing: 8) {
+                    ForEach(Array(store.pillars.prefix(2))) { pillar in
+                        tile(for: pillar)
+                    }
+                }
+                HStack(spacing: 8) {
+                    ForEach(Array(store.pillars.dropFirst(2))) { pillar in
+                        tile(for: pillar)
                     }
                 }
             }
         }
         .card()
+    }
+
+    private func tile(for pillar: PillarSummary) -> some View {
+        MetricTile(
+            icon: pillar.symbol,
+            title: pillar.title,
+            value: compact(pillar).value,
+            unit: compact(pillar).unit,
+            tint: AppColor.textPrimary
+        )
     }
 
     /// Short numeral for a stat tile, e.g. "52 min" instead of "52 / 45 min".
