@@ -238,46 +238,6 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Pillars
-
-    private var pillarGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            ForEach(store.pillars) { pillar in
-                PillarCard(pillar: pillar)
-            }
-        }
-    }
-
-    // MARK: Quick actions
-
-    private var quickActions: some View {
-        HStack(spacing: 8) {
-            quickAction("Meal", "fork.knife", AppColor.diet) { sheet = .meal }
-            quickAction("Sleep", "moon.stars.fill", AppColor.sleep) { sheet = .sleep }
-            quickAction("Skin", "face.smiling", AppColor.mind) { sheet = .appearance }
-            quickAction("Focus", "timer", AppColor.accent) { sheet = .habits }
-        }
-    }
-
-    private func quickAction(_ title: String, _ symbol: String, _ tint: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(tint.opacity(0.13)))
-                Text(title)
-                    .font(.display(11, .medium))
-                    .foregroundStyle(AppColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 86)
-            .glass(.quiet, radius: Layout.radiusSM)
-        }
-        .buttonStyle(PressableStyle())
-    }
-
     // MARK: Water
 
     private var waterCard: some View {
