@@ -46,22 +46,19 @@ struct NutritionView: View {
 
     private var heroCard: some View {
         PhotoHero(imageName: "PhotoGymMeal", height: 250) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 6) {
-                    TagLabel(text: "Today")
-                    Text("\(store.caloriesEaten)")
-                        .font(.number(30, .bold))
+            VStack(alignment: .leading, spacing: 6) {
+                TagLabel(text: "Today")
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(max(store.targets.calories - store.caloriesEaten, 0))")
+                        .font(.number(32, .medium))
                         .foregroundStyle(Color.white)
-                    Text("of \(store.targets.calories) kcal")
-                        .font(.display(11, .medium))
-                        .foregroundStyle(Color.white.opacity(0.75))
+                    Text("kcal left")
+                        .font(.display(TypeScale.small, .medium))
+                        .foregroundStyle(Color.white.opacity(0.8))
                 }
-
-                Spacer(minLength: 0)
-
-                Text(String(format: "%d kcal left", max(store.targets.calories - store.caloriesEaten, 0)))
-                    .font(.display(TypeScale.small, .medium))
-                    .foregroundStyle(Color.white.opacity(0.8))
+                Text("\(store.caloriesEaten) eaten of \(store.targets.calories) · \(Int(store.proteinEaten)) g protein")
+                    .font(.display(11, .medium))
+                    .foregroundStyle(Color.white.opacity(0.75))
             }
         }
     }
