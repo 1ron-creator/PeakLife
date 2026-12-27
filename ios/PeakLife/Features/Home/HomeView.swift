@@ -17,8 +17,8 @@ struct HomeView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: Layout.sectionSpacing) {
                     header
-                    scoreCard
                     focusHero
+                    scoreCard
                     waterCard
                     habitsCard
                     weekCard
