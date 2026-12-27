@@ -14,19 +14,22 @@ struct HomeView: View {
         ZStack {
             ScreenCanvas()
 
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: Layout.sectionSpacing) {
-                    header
-                    focusHero
-                    scoreCard
-                    waterCard
-                    habitsCard
-                    weekCard
-                    noteCard
+            GeometryReader { geo in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: Layout.sectionSpacing) {
+                        header
+                        focusHero
+                        scoreCard
+                        waterCard
+                        habitsCard
+                        weekCard
+                        noteCard
+                    }
+                    .padding(.horizontal, Layout.screenPadding)
+                    .padding(.top, 8)
+                    .padding(.bottom, 24)
+                    .frame(width: geo.size.width)
                 }
-                .padding(.horizontal, Layout.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 24)
             }
         }
         .sheet(item: $sheet) { item in
