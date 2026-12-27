@@ -161,15 +161,23 @@ struct HomeView: View {
                 .multilineTextAlignment(.trailing)
             }
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(store.pillars) { pillar in
-                    MetricTile(
-                        icon: pillar.symbol,
-                        title: pillar.title,
-                        value: compact(pillar).value,
-                        unit: compact(pillar).unit,
-                        tint: AppColor.textPrimary
-                    )
+            VStack(spacing: 8) {
+                ForEach([[0, 1], [2, 3]], id: \.self) { pair in
+                    HStack(spacing: 8) {
+                        ForEach(pair, id: \.self) { index in
+                            if store.pillars.indices.contains(index) {
+                                let pillar = store.pillars[index]
+                                MetricTile(
+                                    icon: pillar.symbol,
+                                    title: pillar.title,
+                                    value: compact(pillar).value,
+                                    unit: compact(pillar).unit,
+                                    tint: AppColor.textPrimary
+                                )
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
                 }
             }
         }
