@@ -3,6 +3,7 @@ import SwiftUI
 struct GymView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showLog = false
+    @State private var presetExercise: String?
 
     var body: some View {
         ZStack {
@@ -14,18 +15,19 @@ struct GymView: View {
 
                     PhotoHero(imageName: "PhotoKettlebell", height: 250) {
                         VStack(alignment: .leading, spacing: Layout.sp2) {
-                            TagLabel(text: "Week 3")
+                            TagLabel(text: "This week")
                             Text("Build the base")
                                 .font(.display(26, .semibold))
                                 .tracking(-0.78)
                                 .foregroundStyle(Color.white)
-                            Text("4 sessions planned · 2 done")
+                            Text("\(store.workoutsThisWeek) sessions · \(Int(store.totalVolume)) kg lifted")
                                 .font(.display(12, .regular))
                                 .foregroundStyle(Color.white.opacity(0.78))
                         }
                     }
 
                     PrimaryPillButton(title: "Log a workout", systemImage: "plus") {
+                        presetExercise = nil
                         showLog = true
                     }
 
@@ -52,26 +54,34 @@ struct GymView: View {
 
                         VStack(spacing: 0) {
                             ForEach(store.filteredExercises) { exercise in
-                                HStack(spacing: 10) {
-                                    Image(systemName: exercise.symbol)
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(AppColor.body)
-                                        .frame(width: 32, height: 32)
-                                        .background(Circle().fill(AppColor.body.opacity(0.12)))
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(exercise.name)
-                                            .font(.display(13, .medium))
-                                            .foregroundStyle(AppColor.textPrimary)
-                                        Text(exercise.muscle)
-                                            .font(.display(10, .regular))
+                                Button {
+                                    presetExercise = exercise.name
+                                    showLog = true
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: exercise.symbol)
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundStyle(AppColor.body)
+                                            .frame(width: 32, height: 32)
+                                            .background(Circle().fill(AppColor.body.opacity(0.12)))
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(exercise.name)
+                                                .font(.display(13, .medium))
+                                                .foregroundStyle(AppColor.textPrimary)
+                                            Text(exercise.muscle)
+                                                .font(.display(10, .regular))
+                                                .foregroundStyle(AppColor.textTertiary)
+                                        }
+                                        Spacer(minLength: 0)
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 10, weight: .bold))
                                             .foregroundStyle(AppColor.textTertiary)
                                     }
-                                    Spacer(minLength: 0)
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .foregroundStyle(AppColor.textTertiary)
+                                    .frame(minHeight: 48)
+                                    .contentShape(Rectangle())
                                 }
-                                .frame(minHeight: 48)
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Log \(exercise.name)")
 
                                 if exercise.id != store.filteredExercises.last?.id {
                                     Divider().overlay(AppColor.stroke)
@@ -100,7 +110,7 @@ struct GymView: View {
             }
         }
         .sheet(isPresented: $showLog) {
-            WorkoutLogSheet()
+            WorkoutLogSheet(preset: presetExercise)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(Layout.radiusXL)
@@ -139,6 +149,14 @@ struct GymView: View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, 6)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button(role: .destructive) {
+                store.deleteWorkout(workout.id)
+            } label: {
+                Label("Delete session", systemImage: "trash")
+            }
+        }
     }
 }
 
@@ -153,10 +171,14 @@ struct WorkoutLogSheet: View {
     @State private var duration = 45
     @State private var calories = 380
     @State private var draft: [ExerciseLog] = []
-    @State private var selectedExercise = "Barbell Bench Press"
+    @State private var selectedExercise: String
     @State private var sets = 3
     @State private var reps = 10
     @State private var weight = 60.0
+
+    init(preset: String? = nil) {
+        _selectedExercise = State(initialValue: preset ?? "Barbell Bench Press")
+    }
 
     var body: some View {
         SheetShell(title: "Log a workout", subtitle: "Add sets and save the session.") {
@@ -253,11 +275,13 @@ struct WorkoutLogSheet: View {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 10, weight: .bold))
                                         .foregroundStyle(AppColor.textTertiary)
-                                        .frame(width: 32, height: 32)
+                                        .frame(width: Layout.minTap, height: Layout.minTap)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                                .accessibilityLabel("Remove \(item.name)")
                             }
-                            .frame(minHeight: 42)
+                            .frame(minHeight: Layout.minTap)
                         }
                     }
                 }
@@ -284,24 +308,26 @@ struct WorkoutLogSheet: View {
                 .foregroundStyle(AppColor.textTertiary)
             Text(value)
                 .font(.number(16, .semibold))
-            HStack(spacing: 10) {
+            HStack(spacing: 4) {
                 Button(action: decrement) {
                     Image(systemName: "minus")
                         .font(.system(size: 10, weight: .bold))
-                        .frame(width: 30, height: 30)
+                        .frame(width: Layout.minTap, height: Layout.minTap)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 Button(action: increment) {
                     Image(systemName: "plus")
                         .font(.system(size: 10, weight: .bold))
-                        .frame(width: 30, height: 30)
+                        .frame(width: Layout.minTap, height: Layout.minTap)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
             .foregroundStyle(AppColor.textPrimary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Layout.sp3)
+        .padding(.vertical, Layout.sp2)
         .glass(.quiet, radius: Layout.radiusXS)
     }
 

@@ -20,15 +20,18 @@ struct ProfileView: View {
                     .fill(LinearGradient(colors: [AppColor.accent.opacity(0.9), AppColor.accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 58, height: 58)
                     .overlay(Circle().strokeBorder(AppColor.strokeStrong, lineWidth: 1))
-                Text("A")
+                Text(avatarInitial)
                     .font(.display(24, .semibold))
                     .foregroundStyle(AppColor.inkOnAccent)
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("Alex Rivera")
+                TextField("Your name", text: $store.name)
                     .font(.display(17, .semibold))
                     .foregroundStyle(AppColor.textPrimary)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .accessibilityLabel("Your name")
                 Text("\(store.streak) day streak · \(store.workouts.count) sessions")
                     .font(.display(11, .regular))
                     .foregroundStyle(AppColor.textTertiary)
@@ -37,6 +40,11 @@ struct ProfileView: View {
             Spacer(minLength: 0)
         }
         .card(elevated: true)
+    }
+
+    private var avatarInitial: String {
+        let trimmed = store.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "You" : String(trimmed.prefix(1)).uppercased()
     }
 
     private var goalsCard: some View {
@@ -162,12 +170,8 @@ struct ProfileView: View {
 
     private var settingsCard: some View {
         VStack(spacing: 12) {
-            SectionHeader(title: "Settings")
+            SectionHeader(title: "Privacy")
 
-            toggleRow(title: "Reminders", subtitle: "Gentle nudges for habits and sleep", isOn: $store.notificationsOn)
-            Divider().overlay(AppColor.stroke)
-            toggleRow(title: "Apple Health", subtitle: "Steps, sleep and workouts", isOn: $store.healthSyncOn)
-            Divider().overlay(AppColor.stroke)
             toggleRow(title: "Private photos", subtitle: "Face and body progress album", isOn: $store.privatePhotosOn)
         }
         .card()

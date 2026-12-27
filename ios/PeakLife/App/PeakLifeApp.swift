@@ -16,6 +16,7 @@ struct PeakLifeApp: App {
 
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -26,6 +27,9 @@ struct RootView: View {
             }
         }
         .animation(Motion.gentle, value: store.hasOnboarded)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { store.refreshDayIfNeeded() }
+        }
     }
 }
 

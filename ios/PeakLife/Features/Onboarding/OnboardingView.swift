@@ -4,6 +4,7 @@ struct OnboardingView: View {
     @EnvironmentObject private var store: AppStore
 
     @State private var step = 0
+    @State private var name = ""
     @State private var goals: Set<GoalKind> = [.body, .sleep, .diet]
     @State private var sleepHours: Double = 8
     @State private var weight: Double = 78
@@ -132,6 +133,22 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 18) {
             ScreenTitle(title: "Set your starting targets", subtitle: "You can change these at any time in Profile.")
 
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Your name")
+                    .font(.display(14, .medium))
+                    .foregroundStyle(AppColor.textPrimary)
+                TextField("Your name", text: $name)
+                    .font(.display(15, .medium))
+                    .foregroundStyle(AppColor.textPrimary)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .padding(.horizontal, Layout.sp3)
+                    .frame(minHeight: 46)
+                    .glass(.quiet, radius: Layout.radiusXS)
+                    .accessibilityLabel("Your name")
+            }
+            .card()
+
             VStack(spacing: 14) {
                 HStack {
                     Text("Sleep goal")
@@ -224,8 +241,8 @@ struct OnboardingView: View {
         if step < 2 {
             withAnimation(Motion.gentle) { step += 1 }
         } else {
-            store.sleepGoalHours = sleepHours
             store.goals = GoalKind.allCases.filter { goals.contains($0) }
+            store.completeOnboarding(name: name, sleepGoal: sleepHours, weight: weight)
             Haptics.success()
             withAnimation(Motion.gentle) { store.hasOnboarded = true }
         }

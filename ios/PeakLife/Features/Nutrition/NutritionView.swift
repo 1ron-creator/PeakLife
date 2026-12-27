@@ -3,6 +3,7 @@ import SwiftUI
 struct NutritionView: View {
     @EnvironmentObject private var store: AppStore
     @State private var sheet: MealSheetKind?
+    @State private var showProfile = false
 
     private struct MealSheetKind: Identifiable {
         var slot: MealSlot
@@ -40,12 +41,19 @@ struct NutritionView: View {
                 .presentationCornerRadius(Layout.radiusXL)
                 .presentationBackground(AppColor.sheet)
         }
+        .sheet(isPresented: $showProfile) {
+            ProfileView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationCornerRadius(Layout.radiusXL)
+                .presentationBackground(AppColor.sheet)
+        }
     }
 
     // MARK: Hero
 
     private var heroCard: some View {
-        PhotoHero(imageName: "PhotoGymMeal", height: 250) {
+        PhotoHero(imageName: "PhotoMeal", height: 250) {
             VStack(alignment: .leading, spacing: 6) {
                 TagLabel(text: "Today")
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -68,12 +76,7 @@ struct NutritionView: View {
     private var macroCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(title: "Macros", trailing: "Edit targets") {
-                store.updateTargets(
-                    calories: store.targets.calories,
-                    protein: store.targets.protein,
-                    carbs: store.targets.carbs,
-                    fat: store.targets.fat
-                )
+                showProfile = true
             }
 
             MacroBar(label: "Protein", value: store.proteinEaten, target: store.targets.protein, tint: AppColor.accent)
@@ -100,6 +103,18 @@ struct NutritionView: View {
                 Spacer(minLength: 8)
 
                 Button {
+                    withAnimation(Motion.spring) { store.removeWater() }
+                } label: {
+                    Image(systemName: "minus")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color.white)
+                        .frame(width: Layout.minTap, height: Layout.minTap)
+                        .background(Circle().fill(Color.black.opacity(0.35)))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Remove a glass of water")
+
+                Button {
                     withAnimation(Motion.spring) { store.addWater() }
                 } label: {
                     Image(systemName: "plus")
@@ -117,7 +132,7 @@ struct NutritionView: View {
     // MARK: Meal slots
 
     private func slotCard(_ slot: MealSlot) -> some View {
-        let entries = store.meals.filter { $0.slot == slot }
+        let entries = store.meals.filter { $0.slot == slot && Calendar.current.isDateInToday($0.date) }
         let total = entries.reduce(0) { $0 + $1.calories }
 
         return VStack(alignment: .leading, spacing: 10) {
@@ -134,11 +149,16 @@ struct NutritionView: View {
                 Button {
                     sheet = MealSheetKind(slot: slot)
                 } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(AppColor.inkOnAccent)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(AppColor.accent))
+                    ZStack {
+                        Circle()
+                            .fill(AppColor.accent)
+                            .frame(width: 32, height: 32)
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(AppColor.inkOnAccent)
+                    }
+                    .frame(width: Layout.minTap, height: Layout.minTap)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityLabel("Add food to \(slot.title)")
@@ -159,6 +179,15 @@ struct NutritionView: View {
                         Text("\(entry.calories)")
                             .font(.number(11, .medium))
                             .foregroundStyle(AppColor.textPrimary)
+                    }
+                    .frame(minHeight: 32)
+                    .contentShape(Rectangle())
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            store.deleteMeal(entry.id)
+                        } label: {
+                            Label("Delete meal", systemImage: "trash")
+                        }
                     }
                 }
             }

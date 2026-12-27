@@ -93,8 +93,8 @@ enum MockData {
 
     static var meals: [MealEntry] {
         [
-            MealEntry(name: "Greek yogurt, berries, oats", slot: .breakfast, calories: 420, protein: 28, carbs: 52, fat: 9),
-            MealEntry(name: "Grilled chicken and rice", slot: .lunch, calories: 720, protein: 52, carbs: 82, fat: 16)
+            MealEntry(name: "Greek yogurt, berries, oats", slot: .breakfast, date: Date(), calories: 420, protein: 28, carbs: 52, fat: 9),
+            MealEntry(name: "Grilled chicken and rice", slot: .lunch, date: Date(), calories: 720, protein: 52, carbs: 82, fat: 16)
         ]
     }
 

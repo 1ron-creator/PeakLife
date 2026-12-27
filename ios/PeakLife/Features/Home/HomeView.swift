@@ -111,14 +111,21 @@ struct HomeView: View {
                         .fill(AppColor.canvasLift)
                         .frame(width: 38, height: 38)
                         .overlay(Circle().strokeBorder(AppColor.stroke, lineWidth: 1))
-                    Text("A")
+                    Text(avatarInitial)
                         .font(.display(14, .semibold))
                         .foregroundStyle(AppColor.textPrimary)
                 }
+                .frame(width: Layout.minTap, height: Layout.minTap)
+                .contentShape(Rectangle())
             }
             .buttonStyle(PressableStyle())
             .accessibilityLabel("Open profile")
         }
+    }
+
+    private var avatarInitial: String {
+        let trimmed = store.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "You" : String(trimmed.prefix(1)).uppercased()
     }
 
     private var greeting: String {
@@ -230,7 +237,7 @@ struct HomeView: View {
                     }
                     .foregroundStyle(AppColor.textPrimary)
                     .padding(.horizontal, 20)
-                    .frame(minHeight: 42)
+                    .frame(minHeight: Layout.minTap)
                     .background(Capsule().fill(Color.white))
                 }
                 .buttonStyle(PressableStyle())
@@ -261,6 +268,18 @@ struct HomeView: View {
                 }
 
                 Spacer(minLength: 0)
+
+                Button {
+                    withAnimation(Motion.spring) { store.removeWater() }
+                } label: {
+                    Image(systemName: "minus")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(AppColor.textPrimary)
+                        .frame(width: Layout.minTap, height: Layout.minTap)
+                        .background(Circle().fill(AppColor.canvasLift))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Remove a glass of water")
 
                 Button {
                     withAnimation(Motion.spring) { store.addWater() }
@@ -322,9 +341,7 @@ struct HomeView: View {
 
     private var weekCard: some View {
         VStack(spacing: 12) {
-            SectionHeader(title: "This week") {
-                sheet = .profile
-            }
+            SectionHeader(title: "This week")
 
             WeekBars(
                 values: store.weekScores.map(\.value),
@@ -347,9 +364,9 @@ struct HomeView: View {
     }
 
     private var averageScore: Int {
-        guard !store.weekScores.isEmpty else { return 0 }
-        let total = store.weekScores.reduce(0) { $0 + $1.value }
-        return Int((total / Double(store.weekScores.count)).rounded())
+        let logged = store.weekScores.map(\.value).filter { $0 > 0 }
+        guard !logged.isEmpty else { return 0 }
+        return Int((logged.reduce(0, +) / Double(logged.count)).rounded())
     }
 
     // MARK: Note

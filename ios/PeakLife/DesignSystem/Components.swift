@@ -250,7 +250,7 @@ struct Chip: View {
                 .font(.display(TypeScale.small, .medium))
                 .foregroundStyle(isSelected ? AppColor.inkOnAccent : AppColor.textSecondary)
                 .padding(.horizontal, Layout.nestedPadding)
-                .frame(minHeight: 34)
+                .frame(minHeight: Layout.minTap)
                 .background {
                     Capsule(style: .continuous)
                         .fill(isSelected ? AppColor.textPrimary : AppColor.wash)
@@ -308,11 +308,19 @@ struct TagLabel: View {
     var tint: Color = Color.white
 
     var body: some View {
+        // A dark capsule keeps the tag readable on a bright photo.
         Text(text)
             .font(.display(10, .semibold))
             .textCase(.uppercase)
             .tracking(0.9)
-            .foregroundStyle(tint.opacity(0.92))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(Color.black.opacity(0.32))
+                    .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.28), lineWidth: 1))
+            }
     }
 }
 

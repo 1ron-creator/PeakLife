@@ -147,6 +147,7 @@ struct MealEntry: Identifiable, Hashable {
     var id = UUID()
     var name: String
     var slot: MealSlot
+    var date: Date = Date()
     var calories: Int
     var protein: Double
     var carbs: Double

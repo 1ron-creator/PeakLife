@@ -5,7 +5,7 @@ struct SleepView: View {
     @State private var showLog = false
 
     private var heat: [Int] {
-        store.sleepLog.map(\.score) + MockData.weekScores(today: store.score.total).map { Int($0.value) }
+        store.sleepLog.suffix(14).map(\.score)
     }
 
     var body: some View {
@@ -138,7 +138,7 @@ struct SleepView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "Consistency")
             ConsistencyGrid(scores: heat, tint: AppColor.sleep)
-            Text("Darker means a higher sleep score. Two weeks shown.")
+            Text("Your last \(heat.count) nights. Darker means a higher sleep score.")
                 .font(.display(10, .regular))
                 .foregroundStyle(AppColor.textTertiary)
         }
@@ -164,7 +164,7 @@ struct SleepView: View {
                 Text("Tonight")
                     .font(.display(11, .semibold))
                     .foregroundStyle(AppColor.textSecondary)
-                Text("Your deep sleep drops on nights you eat after 21:30. Try a 20:30 kitchen close.")
+                Text(sleepTip)
                     .font(.display(13, .regular))
                     .foregroundStyle(AppColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -172,6 +172,17 @@ struct SleepView: View {
             Spacer(minLength: 0)
         }
         .card()
+    }
+}
+
+extension SleepView {
+    fileprivate var sleepTip: String {
+        guard store.lastNight != nil else { return "Log last night to see your sleep trend." }
+        let gap = store.sleepGoalHours - store.sleepHours
+        if gap > 0.25 {
+            return String(format: "You were %.1f h under your goal last night. Keep the same bedtime tonight.", gap)
+        }
+        return "You reached your sleep goal last night. Keep the same bedtime tonight."
     }
 }
 

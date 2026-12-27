@@ -83,7 +83,7 @@ struct ProgressScreen: View {
     private var photoHero: some View {
         PhotoHero(imageName: "PhotoPushup", height: 230) {
             VStack(alignment: .leading, spacing: 5) {
-                TagLabel(text: "Week 3")
+                TagLabel(text: "This week")
                 Text("Show up every day")
                     .font(.display(21, .semibold))
                     .foregroundStyle(Color.white)
@@ -102,12 +102,12 @@ struct ProgressScreen: View {
                     .font(.display(14, .semibold))
                 Spacer()
                 HStack(spacing: 4) {
-                    Image(systemName: "arrow.up.right")
+                    Image(systemName: store.scoreChangeThisWeek >= 0 ? "arrow.up.right" : "arrow.down.right")
                         .font(.system(size: 9, weight: .bold))
-                    Text("+8 this week")
+                    Text("\(store.scoreChangeThisWeek >= 0 ? "+" : "")\(store.scoreChangeThisWeek) vs 7 days ago")
                         .font(.number(10, .semibold))
                 }
-                .foregroundStyle(AppColor.accent)
+                .foregroundStyle(store.scoreChangeThisWeek >= 0 ? AppColor.accent : AppColor.danger)
             }
 
             ScoreLine(points: store.weekScores, tint: AppColor.accent, height: 132)
@@ -163,7 +163,7 @@ struct ProgressScreen: View {
                 Text("Weekly report")
                     .font(.display(14, .semibold))
                 Spacer()
-                TagLabel(text: "Week 3")
+                TagLabel(text: "This week")
             }
 
             Text(store.report.headline)
