@@ -295,8 +295,8 @@ struct PhotoHero<Content: View>: View {
             .frame(width: geo.size.width, height: height)
             .clipShape(shape)
             .shadow(color: bleed ? .clear : AppColor.shadow, radius: 18, x: 0, y: 10)
-            .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
         }
+        .padding(.horizontal, bleed ? -Layout.screenPadding : 0)
         .frame(height: height)
     }
 }
